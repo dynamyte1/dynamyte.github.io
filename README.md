@@ -1,2 +1,0 @@
-# dynamyte.github.io
-SMS
