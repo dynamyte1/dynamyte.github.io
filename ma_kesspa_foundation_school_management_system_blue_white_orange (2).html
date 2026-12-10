@@ -1,0 +1,2899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ma-Kesspa Foundation School | School Management System</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Load Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    // Configure Blue, White, and Orange color palette
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              800: '#1e3a8a',
+              900: '#172554',
+            },
+            accent: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              200: '#fed7aa',
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+              800: '#9a3412',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar & print rules */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f8fafc;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff !important;
+        padding: 16px;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white border-r border-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out no-print">
+      <div>
+        <!-- School Brand Header -->
+        <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shadow-brand-600/25 font-bold text-lg">
+              MK
+            </div>
+            <div>
+              <h1 class="font-bold text-slate-900 text-sm leading-tight">Ma-Kesspa</h1>
+              <p class="text-xs text-accent-600 font-semibold">Foundation School</p>
+            </div>
+          </div>
+          <button type="button" onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Academic Term Badge -->
+        <div class="px-6 pt-4 pb-2">
+          <div class="bg-brand-50 border border-brand-100 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider font-semibold text-brand-700">Academic Year</p>
+              <p class="text-xs font-semibold text-slate-800">2026/2027 • Term 1</p>
+            </div>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-accent-500 text-white">Active</span>
+          </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="p-4 space-y-1.5" id="nav-menu">
+          <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all bg-brand-600 text-white shadow-sm">
+            <span class="flex items-center gap-3">
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+              <span>Dashboard</span>
+            </span>
+          </button>
+          <button type="button" onclick="openAdminPortal()" data-tab="admin" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all">
+            <span class="flex items-center gap-3">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span>Admin</span>
+            </span>
+            <i id="admin-nav-lock-icon" data-lucide="lock" class="w-3.5 h-3.5 text-slate-400"></i>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Footer / Data Controls -->
+      <div class="p-4 border-t border-slate-100 space-y-3">
+        <button id="admin-lock-btn" type="button" onclick="lockAdminSession()" class="hidden w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-accent-800 bg-accent-50 hover:bg-accent-100 border border-accent-200 transition-all">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span>Lock Admin Session</span>
+        </button>
+        <div class="text-center text-[11px] text-slate-400">
+          Offline Storage Active • GA West
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-4 flex items-center justify-between gap-4 no-print">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="toggleSidebar()" class="lg:hidden p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h2 id="page-title" class="text-lg sm:text-xl font-bold text-slate-900">Dashboard</h2>
+            <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block">Crèche to Basic 8 School Overview</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button type="button" onclick="openAdminPortal('register', () => openAddStudentModal())" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-medium shadow-sm transition-all">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Admin</span>
+          </button>
+          <div class="w-9 h-9 rounded-full bg-accent-50 border border-accent-200 flex items-center justify-center text-accent-700 font-bold text-xs" title="Headteacher / Admin">
+            AD
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Module Views -->
+      <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- ==================== 1. DASHBOARD MODULE ==================== -->
+        <section id="view-dashboard" class="module-view space-y-6">
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Enrollment</p>
+                <h3 id="kpi-total-students" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1.5">0</h3>
+                <p class="text-xs text-brand-700 font-semibold mt-1.5 flex items-center gap-1">
+                  <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> Active Learners
+                </p>
+              </div>
+              <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Classes</p>
+                <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1.5">13</h3>
+                <p class="text-xs text-slate-500 font-medium mt-1.5">Crèche – Basic 8</p>
+              </div>
+              <div class="w-11 h-11 rounded-xl bg-accent-50 text-accent-600 flex items-center justify-center">
+                <i data-lucide="school" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Today's Attendance</p>
+                <h3 id="kpi-attendance-rate" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1.5">0%</h3>
+                <p id="kpi-attendance-detail" class="text-xs text-brand-700 font-semibold mt-1.5">0 / 0 Present</p>
+              </div>
+              <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Fees Collected</p>
+                <h3 id="kpi-fees-collected" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1.5">GH₵ 0</h3>
+                <p id="kpi-fees-balance" class="text-xs text-accent-700 font-semibold mt-1.5">Balance: GH₵ 0</p>
+              </div>
+              <div class="w-11 h-11 rounded-xl bg-accent-50 text-accent-600 flex items-center justify-center">
+                <i data-lucide="banknote" class="w-5 h-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions & Class Breakdown Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Class Enrollment Visual Chart -->
+            <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">Class Enrollment Breakdown</h3>
+                  <p class="text-xs text-slate-500">Student distribution from Early Childhood (Crèche) to JHS 2 (Basic 8)</p>
+                </div>
+                <span class="text-xs font-semibold text-accent-700 bg-accent-50 border border-accent-200 px-3 py-1 rounded-full self-start">13 Levels</span>
+              </div>
+              <div id="enrollment-chart" class="space-y-3">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+
+            <!-- Quick Actions & Department Summary -->
+            <div class="space-y-6">
+              <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs">
+                <h3 class="text-base font-bold text-slate-900 mb-1">Admin Modules</h3>
+                <p class="text-xs text-slate-500 mb-4">Protected school management tools (Login required)</p>
+                <div class="space-y-2.5">
+                  <button type="button" onclick="openAdminPortal('register', () => openAddStudentModal())" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-brand-50 hover:bg-brand-100/80 text-brand-900 border border-brand-200/70 transition-all text-left">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-lg bg-brand-600 text-white flex items-center justify-center">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                      </div>
+                      <div>
+                        <p class="text-sm font-semibold">Student & Parent Register</p>
+                        <p class="text-[11px] text-brand-700">Enroll & view class rosters</p>
+                      </div>
+                    </div>
+                    <i data-lucide="lock" class="w-4 h-4 text-brand-700"></i>
+                  </button>
+
+                  <button type="button" onclick="openAdminPortal('attendance')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-accent-50/60 text-slate-800 border border-slate-200/70 hover:border-accent-200 transition-all text-left">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-lg bg-accent-500 text-white flex items-center justify-center">
+                        <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                      </div>
+                      <div>
+                        <p class="text-sm font-semibold">Daily Attendance</p>
+                        <p class="text-[11px] text-slate-500">Mark daily class roll call</p>
+                      </div>
+                    </div>
+                    <i data-lucide="lock" class="w-4 h-4 text-slate-400"></i>
+                  </button>
+
+                  <button type="button" onclick="openAdminPortal('assessments')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-brand-50/60 text-slate-800 border border-slate-200/70 hover:border-brand-200 transition-all text-left">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-lg bg-brand-700 text-white flex items-center justify-center">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                      </div>
+                      <div>
+                        <p class="text-sm font-semibold">Assessments & Report</p>
+                        <p class="text-[11px] text-slate-500">NaCCA scores & report cards</p>
+                      </div>
+                    </div>
+                    <i data-lucide="lock" class="w-4 h-4 text-slate-400"></i>
+                  </button>
+
+                  <button type="button" onclick="openAdminPortal('fees')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-accent-50/60 text-slate-800 border border-slate-200/70 hover:border-accent-200 transition-all text-left">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-lg bg-accent-600 text-white flex items-center justify-center">
+                        <i data-lucide="receipt" class="w-4 h-4"></i>
+                      </div>
+                      <div>
+                        <p class="text-sm font-semibold">Fees & Accounts (GH₵)</p>
+                        <p class="text-[11px] text-slate-500">Update GH₵ balance & print receipt</p>
+                      </div>
+                    </div>
+                    <i data-lucide="lock" class="w-4 h-4 text-slate-400"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Department Division Summary -->
+              <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs">
+                <h3 class="text-base font-bold text-slate-900 mb-3">Department Summary</h3>
+                <div id="department-summary" class="space-y-3 text-sm">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ADMIN HUB & SUB-MODULES ==================== -->
+        <section id="view-admin" class="module-view hidden space-y-6">
+          <!-- Admin Sub-Navigation Bar -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3 no-print">
+            <div class="flex flex-wrap items-center gap-2" id="admin-sub-nav">
+              <button type="button" onclick="switchAdminSubTab('register')" data-subtab="register" class="admin-sub-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-brand-600 text-white shadow-xs transition-all">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>Student & Parent Register</span>
+              </button>
+              <button type="button" onclick="switchAdminSubTab('attendance')" data-subtab="attendance" class="admin-sub-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all">
+                <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                <span>Daily Attendance</span>
+              </button>
+              <button type="button" onclick="switchAdminSubTab('marked-register')" data-subtab="marked-register" class="admin-sub-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all">
+                <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                <span>Marked Register</span>
+              </button>
+              <button type="button" onclick="switchAdminSubTab('assessments')" data-subtab="assessments" class="admin-sub-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                <span>Assessments & Report</span>
+              </button>
+              <button type="button" onclick="switchAdminSubTab('fees')" data-subtab="fees" class="admin-sub-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all">
+                <i data-lucide="wallet" class="w-4 h-4"></i>
+                <span>Fees & Accounts (GH₵)</span>
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="admin-active-toggle-btn"
+                type="button"
+                onclick="toggleDashboardActiveMode()"
+                aria-pressed="true"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-semibold transition-all"
+              >
+                <span id="admin-active-dot" class="w-2 h-2 rounded-full bg-brand-600"></span>
+                <span id="admin-active-label">Active: ON</span>
+              </button>
+              <button type="button" onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-accent-50 hover:text-accent-700 hover:border-accent-200 text-slate-700 text-xs font-semibold transition-all">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Reset Sample Data</span>
+              </button>
+              <button type="button" onclick="lockAdminSession()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-accent-200 bg-accent-50 hover:bg-accent-100 text-accent-800 text-xs font-semibold transition-all">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                <span>Lock Admin</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ==================== 2. STUDENT & PARENT REGISTER MODULE ==================== -->
+          <div id="subview-register" class="admin-subview space-y-5">
+            <!-- Controls Bar -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3 no-print">
+              <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 flex-1">
+                <div class="relative flex-1 min-w-[200px] max-w-md">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input
+                    type="text"
+                    id="register-search"
+                    oninput="renderRegister()"
+                    placeholder="Search student, parent, or phone..."
+                    class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  />
+                </div>
+
+                <select id="register-class-filter" onchange="renderRegister()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="ALL">All Classes (13)</option>
+                </select>
+
+                <button type="button" onclick="toggleRegisterSort()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-all">
+                  <i data-lucide="arrow-down-a-z" class="w-4 h-4 text-brand-600"></i>
+                  <span id="register-sort-label">A – Z</span>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openAddStudentModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-xs sm:text-sm font-medium shadow-xs transition-all">
+                  <i data-lucide="user-plus" class="w-4 h-4"></i>
+                  <span>Add Student</span>
+                </button>
+                <button type="button" onclick="printSection('register-print-container')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition-all">
+                  <i data-lucide="printer" class="w-4 h-4"></i>
+                  <span>Print Register</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Register Table Container -->
+            <div id="register-print-container" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+              <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">MA-KESSPA FOUNDATION SCHOOL — Student & Parent Register</h3>
+                  <p id="register-count-caption" class="text-xs text-slate-500">Showing student records arranged alphabetically by class</p>
+                </div>
+                <span class="text-xs font-semibold text-brand-800 bg-brand-50 border border-brand-200 px-3 py-1 rounded-full self-start">GA West • Knowledge Power Shine</span>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-4 w-16">S/N</th>
+                      <th class="py-3.5 px-4">Student Name</th>
+                      <th class="py-3.5 px-4">Class</th>
+                      <th class="py-3.5 px-4">Parent / Guardian</th>
+                      <th class="py-3.5 px-4">Phone Number</th>
+                      <th class="py-3.5 px-4">Fee Status</th>
+                      <th class="py-3.5 px-4 text-right no-print">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="register-table-body" class="divide-y divide-slate-100 text-sm">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== 3B. MARKED REGISTER MODULE ==================== -->
+          <div id="subview-marked-register" class="admin-subview hidden space-y-5">
+            <!-- Filter & Optional Download Controls -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col lg:flex-row lg:items-end justify-between gap-4 no-print">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
+                <div>
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Class Scope</label>
+                  <select id="marked-class-select" onchange="renderMarkedRegister()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <option value="ALL">All Classes (13)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Marked Date</label>
+                  <input type="date" id="marked-date-input" onchange="renderMarkedRegister()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Status Filter</label>
+                  <select id="marked-status-filter" onchange="renderMarkedRegister()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <option value="ALL">All Marked Statuses</option>
+                    <option value="Present">Present Only</option>
+                    <option value="Absent">Absent Only</option>
+                    <option value="Late">Late Only</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" onclick="downloadMarkedRegisterCSV()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-sm font-medium shadow-xs transition-all">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span>Download CSV</span>
+                </button>
+                <button type="button" onclick="printSection('marked-register-print-container')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition-all">
+                  <i data-lucide="printer" class="w-4 h-4"></i>
+                  <span>Print Sheet</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Marked Summary Counters -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 no-print">
+              <div class="bg-white rounded-2xl p-4 border border-slate-200/80 flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-slate-500">Marked Learners</p>
+                  <p id="marked-stat-total" class="text-xl font-bold text-slate-900 mt-0.5">0</p>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i data-lucide="clipboard-list" class="w-4 h-4"></i></span>
+              </div>
+              <div class="bg-white rounded-2xl p-4 border border-brand-200/80 flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-brand-700 font-semibold">Present</p>
+                  <p id="marked-stat-present" class="text-xl font-bold text-brand-700 mt-0.5">0</p>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center"><i data-lucide="user-check" class="w-4 h-4"></i></span>
+              </div>
+              <div class="bg-white rounded-2xl p-4 border border-rose-200/80 flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-rose-700 font-semibold">Absent</p>
+                  <p id="marked-stat-absent" class="text-xl font-bold text-rose-700 mt-0.5">0</p>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="user-x" class="w-4 h-4"></i></span>
+              </div>
+              <div class="bg-white rounded-2xl p-4 border border-accent-200/80 flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-accent-700 font-semibold">Late</p>
+                  <p id="marked-stat-late" class="text-xl font-bold text-accent-700 mt-0.5">0</p>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-accent-50 text-accent-600 flex items-center justify-center"><i data-lucide="clock" class="w-4 h-4"></i></span>
+              </div>
+            </div>
+
+            <!-- Marked Register Sheet Container -->
+            <div id="marked-register-print-container" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+              <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">MA-KESSPA FOUNDATION SCHOOL — Marked Attendance Register</h3>
+                  <p id="marked-register-caption" class="text-xs text-slate-500">Marked register details ready to review or optionally download</p>
+                </div>
+                <span id="marked-register-date-badge" class="text-xs font-semibold text-brand-800 bg-brand-50 border border-brand-200 px-3 py-1 rounded-full self-start">Date: —</span>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-4 w-16">S/N</th>
+                      <th class="py-3.5 px-4">Student Name</th>
+                      <th class="py-3.5 px-4">Class</th>
+                      <th class="py-3.5 px-4">Parent / Guardian</th>
+                      <th class="py-3.5 px-4">Phone Number</th>
+                      <th class="py-3.5 px-4 text-center">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="marked-register-table-body" class="divide-y divide-slate-100 text-sm">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== 3. DAILY ATTENDANCE TRACKER ==================== -->
+          <div id="subview-attendance" class="admin-subview hidden space-y-5">
+            <!-- Class & Date Selector Bar -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col lg:flex-row lg:items-end justify-between gap-4 no-print">
+              <div class="flex flex-col sm:flex-row gap-3 flex-1">
+                <div class="flex-1 max-w-xs">
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Select Class</label>
+                  <select id="attendance-class-select" onchange="renderAttendance()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <!-- Populated dynamically -->
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Attendance Date</label>
+                  <input type="date" id="attendance-date-input" onchange="renderAttendance()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="markAllAttendance('Present')" class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-xs font-semibold transition-all">
+                  Mark All Present
+                </button>
+                <button type="button" onclick="saveAttendanceToast()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-xs font-semibold shadow-xs transition-all">
+                  <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                  <span>Save Attendance</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Attendance Counters -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div class="bg-white rounded-2xl p-4 border border-slate-200/80 flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-slate-500">Class Roll</p>
+                  <p id="att-stat-total" class="text-xl font-bold text-slate-900 mt-0.5">0</p>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></span>
+              </div>
+              <div class="bg-white rounded-2xl p-4 border border-brand-200/80 flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-brand-700 font-semibold">Present</p>
+                  <p id="att-stat-present" class="text-xl font-bold text-brand-700 mt-0.5">0</p>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center"><i data-lucide="user-check" class="w-4 h-4"></i></span>
+              </div>
+              <div class="bg-white rounded-2xl p-4 border border-rose-200/80 flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-rose-700 font-semibold">Absent</p>
+                  <p id="att-stat-absent" class="text-xl font-bold text-rose-700 mt-0.5">0</p>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="user-x" class="w-4 h-4"></i></span>
+              </div>
+              <div class="bg-white rounded-2xl p-4 border border-accent-200/80 flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-accent-700 font-semibold">Late</p>
+                  <p id="att-stat-late" class="text-xl font-bold text-accent-700 mt-0.5">0</p>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-accent-50 text-accent-600 flex items-center justify-center"><i data-lucide="clock" class="w-4 h-4"></i></span>
+              </div>
+            </div>
+
+            <!-- Roll Call List -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-4 w-16">S/N</th>
+                      <th class="py-3.5 px-4">Student Name</th>
+                      <th class="py-3.5 px-4 hidden sm:table-cell">Guardian Contact</th>
+                      <th class="py-3.5 px-4 text-right">Attendance Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="attendance-table-body" class="divide-y divide-slate-100 text-sm">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== 4. ASSESSMENTS & TERMINAL REPORT (NaCCA / GES) ==================== -->
+          <div id="subview-assessments" class="admin-subview hidden space-y-5">
+            <!-- Student Selector Bar -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-end justify-between gap-4 no-print">
+              <div class="flex flex-col sm:flex-row gap-3 flex-1">
+                <div class="sm:w-52">
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">1. Select Class</label>
+                  <select id="report-class-select" onchange="onReportClassChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <!-- Populated dynamically -->
+                  </select>
+                </div>
+                <div class="flex-1 max-w-md">
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">2. Select Learner</label>
+                  <select id="report-student-select" onchange="renderReportCard()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <!-- Populated dynamically -->
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5">
+                <button type="button" onclick="saveReportScores()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-sm font-medium shadow-xs transition-all">
+                  <i data-lucide="check-circle" class="w-4 h-4"></i>
+                  <span>Save Scores</span>
+                </button>
+                <button type="button" onclick="printSection('terminal-report-card')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition-all">
+                  <i data-lucide="printer" class="w-4 h-4"></i>
+                  <span>Print Terminal Report</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Printable Terminal Report Card -->
+            <div id="terminal-report-card" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 sm:p-8 space-y-6">
+              <!-- Report Header -->
+              <div class="border-b-2 border-brand-700 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                  <div class="w-14 h-14 rounded-2xl bg-brand-700 text-white flex items-center justify-center font-bold text-2xl shrink-0">
+                    MK
+                  </div>
+                  <div>
+                    <h3 class="text-xl font-bold text-slate-900 tracking-tight">MA-KESSPA FOUNDATION SCHOOL</h3>
+                    <p class="text-xs text-slate-500">GA West • Motto: Knowledge Power Shine</p>
+                    <p class="text-xs font-semibold text-accent-700 mt-1">TERMINAL ASSESSMENT REPORT (NaCCA / GES STANDARD-BASED CURRICULUM)</p>
+                  </div>
+                </div>
+                <div class="text-left sm:text-right text-xs text-slate-600 space-y-1 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                  <p><span class="font-semibold text-slate-800">Term:</span> First Term (2026/2027)</p>
+                  <p><span class="font-semibold text-slate-800">Vacation Date:</span> 18th December, 2026</p>
+                  <p><span class="font-semibold text-slate-800">Re-opening:</span> 12th January, 2027</p>
+                </div>
+              </div>
+
+              <!-- Learner Details Grid -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-brand-50/60 border border-brand-100 rounded-xl p-4 text-sm">
+                <div>
+                  <p class="text-[11px] uppercase font-semibold text-slate-500">Learner's Name</p>
+                  <p id="rep-student-name" class="font-bold text-slate-900 mt-0.5">—</p>
+                </div>
+                <div>
+                  <p class="text-[11px] uppercase font-semibold text-slate-500">Class / Level</p>
+                  <p id="rep-student-class" class="font-bold text-brand-800 mt-0.5">—</p>
+                </div>
+                <div>
+                  <p class="text-[11px] uppercase font-semibold text-slate-500">Aggregate / Average</p>
+                  <p id="rep-student-avg" class="font-bold text-slate-900 mt-0.5">0.0%</p>
+                </div>
+                <div>
+                  <p class="text-[11px] uppercase font-semibold text-slate-500">Overall Proficiency</p>
+                  <p id="rep-student-proficiency" class="font-bold text-accent-700 mt-0.5">—</p>
+                </div>
+              </div>
+
+              <!-- Scores Table -->
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse border border-slate-200 rounded-xl overflow-hidden">
+                  <thead>
+                    <tr class="bg-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-600 border-b border-slate-200">
+                      <th class="py-3 px-4 border-r border-slate-200">Subject</th>
+                      <th class="py-3 px-3 text-center border-r border-slate-200 w-28">Class Score (50%)</th>
+                      <th class="py-3 px-3 text-center border-r border-slate-200 w-28">Exam Score (50%)</th>
+                      <th class="py-3 px-3 text-center border-r border-slate-200 w-24">Total (100%)</th>
+                      <th class="py-3 px-3 text-center border-r border-slate-200 w-20">Grade</th>
+                      <th class="py-3 px-4">NaCCA Proficiency & Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody id="report-subjects-body" class="divide-y divide-slate-200 text-sm">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Teacher Remarks & Signatures -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Class Facilitator's Remark</label>
+                  <input
+                    type="text"
+                    id="rep-teacher-remark"
+                    onchange="updateTeacherRemark()"
+                    class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    placeholder="Enter facilitator's remark..."
+                  />
+                </div>
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
+                  <div class="flex items-center justify-between text-xs text-slate-600">
+                    <span><strong class="text-slate-800">Conduct:</strong> Respectful & Attentive</span>
+                    <span><strong class="text-slate-800">Interest:</strong> Reading & Creative Arts</span>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-dashed border-slate-300 flex items-center justify-between text-xs text-slate-500">
+                    <span>Facilitator's Sign: _______________</span>
+                    <span>Headteacher's Sign: _______________</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== 5. FEES & ACCOUNTS (GH₵) MODULE ==================== -->
+          <div id="subview-fees" class="admin-subview hidden space-y-5">
+            <!-- Financial Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Expected Term Fees</p>
+                <h3 id="fees-stat-expected" class="text-2xl font-bold text-slate-900 mt-1">GH₵ 0.00</h3>
+                <p class="text-xs text-slate-400 mt-1">Tuition + Feeding + Bus + PTA</p>
+              </div>
+              <div class="bg-white rounded-2xl p-5 border border-brand-200/80 shadow-xs">
+                <p class="text-xs font-medium text-brand-700 uppercase tracking-wider">Total Revenue Collected</p>
+                <h3 id="fees-stat-paid" class="text-2xl font-bold text-brand-700 mt-1">GH₵ 0.00</h3>
+                <p id="fees-stat-percent" class="text-xs text-brand-600 font-medium mt-1">0% Collection Rate</p>
+              </div>
+              <div class="bg-white rounded-2xl p-5 border border-accent-200/80 shadow-xs">
+                <p class="text-xs font-medium text-accent-700 uppercase tracking-wider">Outstanding Arrears</p>
+                <h3 id="fees-stat-balance" class="text-2xl font-bold text-accent-700 mt-1">GH₵ 0.00</h3>
+                <p class="text-xs text-accent-600 font-medium mt-1">Pending parent balances</p>
+              </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex flex-col sm:flex-row gap-3 flex-1">
+                <div class="relative flex-1 max-w-md">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input
+                    type="text"
+                    id="fees-search"
+                    oninput="renderFees()"
+                    placeholder="Search learner or class..."
+                    class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  />
+                </div>
+                <select id="fees-status-filter" onchange="renderFees()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="ALL">All Fee Statuses</option>
+                  <option value="Paid">Fully Paid</option>
+                  <option value="Partial">Part Payment</option>
+                  <option value="Owing">Owing</option>
+                </select>
+              </div>
+              <button type="button" onclick="toggleFeeStructurePanel()" id="toggle-fee-setup-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium shadow-xs transition-all">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                <span>Fee Structure Setup</span>
+              </button>
+            </div>
+
+            <!-- Collapsible Class Fee Structure Schedule Panel -->
+            <div id="fee-structure-panel" class="hidden bg-white rounded-2xl border-2 border-brand-200 shadow-sm overflow-hidden">
+              <div class="p-5 bg-brand-50/70 border-b border-brand-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="settings-2" class="w-4 h-4 text-brand-700"></i>
+                    <span>Class Fee Structure Schedule (GH₵ per Term)</span>
+                  </h3>
+                  <p class="text-xs text-slate-600 mt-0.5">Set the standard required amounts for each class group and apply them to enrolled students.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 bg-white px-3 py-2 rounded-xl border border-slate-200 cursor-pointer">
+                    <input type="checkbox" id="fee-apply-overwrite-custom" class="rounded text-brand-600 focus:ring-brand-500" />
+                    <span>Overwrite custom student fees</span>
+                  </label>
+                  <button type="button" onclick="saveAllClassFeeStructures()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-xs font-semibold shadow-xs transition-all">
+                    <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+                    <span>Save & Apply All Classes</span>
+                  </button>
+                  <button type="button" onclick="toggleFeeStructurePanel()" class="p-2 rounded-xl text-slate-400 hover:bg-white hover:text-slate-600" title="Close Setup">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th class="py-3 px-4">Class / Level</th>
+                      <th class="py-3 px-3 text-right">Tuition Fee (GH₵)</th>
+                      <th class="py-3 px-3 text-right">Feeding / Canteen (GH₵)</th>
+                      <th class="py-3 px-3 text-right">Bus / Transport (GH₵)</th>
+                      <th class="py-3 px-3 text-right">PTA / Books Levy (GH₵)</th>
+                      <th class="py-3 px-4 text-right">Total Required (GH₵)</th>
+                      <th class="py-3 px-4 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fee-structure-table-body" class="divide-y divide-slate-100 text-sm">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Fees Table -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-4">Student Name</th>
+                      <th class="py-3.5 px-4">Class</th>
+                      <th class="py-3.5 px-4 text-right">Fee Breakdown (GH₵)</th>
+                      <th class="py-3.5 px-4 text-right">Required (GH₵)</th>
+                      <th class="py-3.5 px-4 text-right">Paid (GH₵)</th>
+                      <th class="py-3.5 px-4 text-right">Balance (GH₵)</th>
+                      <th class="py-3.5 px-4 text-center">Status</th>
+                      <th class="py-3.5 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fees-table-body" class="divide-y divide-slate-100 text-sm">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADMIN LOGIN ==================== -->
+  <div id="admin-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-brand-50/70">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base">Admin Portal Login</h3>
+        </div>
+        <button type="button" onclick="closeAdminLoginModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
+        <p class="text-xs text-slate-500">Enter administrator credentials to access registers, attendance, assessments, and fees.</p>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Username *</label>
+          <input type="text" id="admin-username-input" required autocomplete="username" placeholder="Enter username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+          <input type="password" id="admin-password-input" required autocomplete="current-password" placeholder="Enter password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+
+        <p id="admin-login-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+          Invalid username or password.
+        </p>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+          <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-sm font-medium shadow-xs">Unlock Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD NEW STUDENT ==================== -->
+  <div id="add-student-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-brand-50/60">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base">Enroll New Student</h3>
+        </div>
+        <button type="button" onclick="closeAddStudentModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="add-student-form" onsubmit="handleAddStudent(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Student Full Name *</label>
+          <input type="text" id="new-student-name" required placeholder="e.g., Mensah Kwame Boateng" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Class / Level *</label>
+            <select id="new-student-class" onchange="syncNewStudentRequiredFee()" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Required Fee (GH₵) *</label>
+            <input type="number" id="new-student-required" required min="0" step="1" class="w-full px-3 py-2.5 rounded-xl border border-brand-300 bg-brand-50/40 font-semibold text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Initial Deposit (GH₵)</label>
+            <input type="number" id="new-student-deposit" min="0" step="1" value="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+        <p id="new-student-fee-hint" class="text-[11px] text-slate-500 -mt-2">Auto-filled from class fee schedule. Edit directly for discounts or custom billing.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Parent / Guardian Name *</label>
+            <input type="text" id="new-parent-name" required placeholder="e.g., Samuel Mensah" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Parent Phone Number *</label>
+            <input type="tel" id="new-parent-phone" required placeholder="e.g., 0244123456" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-slate-100">
+          <button type="button" onclick="closeAddStudentModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-sm font-medium shadow-xs">Enroll Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT STUDENT & PARENT RECORD ==================== -->
+  <div id="edit-student-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-brand-50/60">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center">
+            <i data-lucide="user-cog" class="w-4 h-4"></i>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base">Update Student & Parent Record</h3>
+        </div>
+        <button type="button" onclick="closeEditStudentModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="edit-student-form" onsubmit="handleUpdateStudent(event)" class="p-6 space-y-4">
+        <input type="hidden" id="edit-student-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Student Full Name *</label>
+            <input type="text" id="edit-student-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Class / Level *</label>
+            <select id="edit-student-class" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Parent / Guardian Name</label>
+            <input type="text" id="edit-parent-name" placeholder="e.g., Samuel Mensah" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Parent Phone Number</label>
+            <input type="tel" id="edit-parent-phone" placeholder="e.g., 0244123456" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-slate-100">
+          <button type="button" onclick="closeEditStudentModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium shadow-xs">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT STUDENT REQUIRED FEE ==================== -->
+  <div id="edit-fee-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-brand-50/70">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center">
+            <i data-lucide="edit-3" class="w-4 h-4"></i>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base">Edit Student Required Fee</h3>
+        </div>
+        <button type="button" onclick="closeEditFeeModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleSaveStudentFee(event)" class="p-6 space-y-4">
+        <input type="hidden" id="edit-fee-student-id" />
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70 text-sm space-y-1">
+          <div class="flex items-center justify-between">
+            <p class="font-bold text-slate-900" id="edit-fee-student-name">—</p>
+            <button type="button" onclick="resetStudentFeeToClassDefault()" class="text-[11px] font-semibold text-accent-700 hover:underline">Reset to Class Default</button>
+          </div>
+          <p class="text-xs text-slate-500" id="edit-fee-student-class">—</p>
+          <p class="text-xs text-brand-700 font-semibold pt-1">Amount Already Paid: <span id="edit-fee-already-paid">GH₵ 0.00</span></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tuition Fee (GH₵)</label>
+            <input type="number" id="edit-fee-tuition" oninput="recalcEditFeePreview()" min="0" step="1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Feeding / Canteen (GH₵)</label>
+            <input type="number" id="edit-fee-feeding" oninput="recalcEditFeePreview()" min="0" step="1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Bus / Transport (GH₵)</label>
+            <input type="number" id="edit-fee-bus" oninput="recalcEditFeePreview()" min="0" step="1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">PTA / Books Levy (GH₵)</label>
+            <input type="number" id="edit-fee-pta" oninput="recalcEditFeePreview()" min="0" step="1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-brand-50/70 border border-brand-100 flex items-center justify-between text-xs">
+          <div>
+            <p class="text-slate-500">New Total Required</p>
+            <p id="edit-fee-total-preview" class="text-base font-bold text-slate-900">GH₵ 0.00</p>
+          </div>
+          <div class="text-right">
+            <p class="text-slate-500">Updated Balance Due</p>
+            <p id="edit-fee-balance-preview" class="text-base font-bold text-accent-700">GH₵ 0.00</p>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeEditFeeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium shadow-xs">Save Required Fee</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RECORD PAYMENT & RECEIPT ==================== -->
+  <div id="payment-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-accent-50/70">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-accent-600 text-white flex items-center justify-center">
+            <i data-lucide="banknote" class="w-4 h-4"></i>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base">Record Fee Payment</h3>
+        </div>
+        <button type="button" onclick="closePaymentModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="payment-form-section" class="p-6 space-y-4">
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70 text-sm space-y-1">
+          <p class="font-bold text-slate-900" id="pay-student-name">—</p>
+          <p class="text-xs text-slate-500" id="pay-student-class">—</p>
+          <p class="text-xs font-semibold text-accent-700 pt-1">Current Balance Due: <span id="pay-current-balance">GH₵ 0.00</span></p>
+        </div>
+
+        <form onsubmit="handleRecordPayment(event)" class="space-y-4">
+          <input type="hidden" id="pay-student-id" />
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Amount Paid Now (GH₵) *</label>
+            <input type="number" id="pay-amount-input" required min="1" step="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Method</label>
+            <select id="pay-method-input" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="Cash">Cash at Accounts Office</option>
+              <option value="MTN MoMo">MTN Mobile Money (MoMo)</option>
+              <option value="Telecel Cash">Telecel Cash</option>
+              <option value="Bank Deposit">Bank Deposit / Transfer</option>
+            </select>
+          </div>
+          <div class="pt-2 flex items-center justify-end gap-2.5">
+            <button type="button" onclick="closePaymentModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-sm font-medium shadow-xs">Confirm & Generate Receipt</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Instant Official Receipt View -->
+      <div id="receipt-preview-section" class="hidden p-6 space-y-4">
+        <div id="official-receipt-box" class="border-2 border-dashed border-brand-300 rounded-xl p-5 bg-brand-50/30 space-y-3 text-sm">
+          <div class="text-center border-b border-slate-200 pb-3">
+            <h4 class="font-bold text-slate-900 text-base">MA-KESSPA FOUNDATION SCHOOL</h4>
+            <p class="text-[11px] text-slate-500">OFFICIAL FEE PAYMENT RECEIPT</p>
+            <p class="text-[11px] font-mono font-semibold text-accent-700 mt-1" id="rec-number">RCP-2026-0001</p>
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <div class="flex justify-between"><span class="text-slate-500">Date:</span> <span class="font-semibold text-slate-800" id="rec-date">—</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Student Name:</span> <span class="font-semibold text-slate-800" id="rec-student">—</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Class:</span> <span class="font-semibold text-slate-800" id="rec-class">—</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Payment Mode:</span> <span class="font-semibold text-slate-800" id="rec-method">—</span></div>
+            <div class="flex justify-between border-t border-slate-200 pt-2 text-sm"><span class="font-bold text-slate-700">Amount Paid:</span> <span class="font-bold text-brand-700" id="rec-amount">GH₵ 0.00</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Remaining Balance:</span> <span class="font-bold text-accent-700" id="rec-balance">GH₵ 0.00</span></div>
+          </div>
+          <div class="pt-3 text-center text-[11px] text-slate-400">
+            Thank you for partnering with Ma-Kesspa Foundation School.
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2.5">
+          <button type="button" onclick="printSection('official-receipt-box')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            <i data-lucide="printer" class="w-4 h-4"></i> Print Receipt
+          </button>
+          <button type="button" onclick="closePaymentModal()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-medium hover:bg-brand-700">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM RESET DATA ==================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="w-11 h-11 rounded-xl bg-accent-50 text-accent-600 flex items-center justify-center">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 class="font-bold text-slate-900 text-base">Reset Sample School Data?</h3>
+        <p class="text-xs text-slate-500 mt-1 leading-relaxed">This will restore the default Ma-Kesspa Foundation School student register, attendance records, grades, and GH₵ fee balances.</p>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+        <button type="button" onclick="confirmResetData()" class="px-4 py-2 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-sm font-medium">Yes, Reset Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Print Container -->
+  <div id="print-area" class="hidden"></div>
+
+  <script>
+    // ==================== CONFIGURATION & CONSTANTS ====================
+    const STORAGE_KEY = 'makesspa_sms_data_blue_orange_v1';
+
+    const CLASSES = [
+      'Crèche',
+      'Nursery 1',
+      'Nursery 2',
+      'KG 1',
+      'KG 2',
+      'Basic 1',
+      'Basic 2',
+      'Basic 3',
+      'Basic 4',
+      'Basic 5',
+      'Basic 6',
+      'Basic 7',
+      'Basic 8'
+    ];
+
+    const DEFAULT_CLASS_FEE_STRUCTURE = {
+      'Crèche':    { tuition: 500, feeding: 150, bus: 100, pta: 50 },
+      'Nursery 1': { tuition: 530, feeding: 150, bus: 100, pta: 50 },
+      'Nursery 2': { tuition: 550, feeding: 150, bus: 100, pta: 50 },
+      'KG 1':      { tuition: 600, feeding: 170, bus: 110, pta: 50 },
+      'KG 2':      { tuition: 630, feeding: 170, bus: 110, pta: 50 },
+      'Basic 1':   { tuition: 690, feeding: 180, bus: 120, pta: 60 },
+      'Basic 2':   { tuition: 690, feeding: 180, bus: 120, pta: 60 },
+      'Basic 3':   { tuition: 720, feeding: 180, bus: 120, pta: 60 },
+      'Basic 4':   { tuition: 760, feeding: 190, bus: 130, pta: 60 },
+      'Basic 5':   { tuition: 790, feeding: 190, bus: 130, pta: 60 },
+      'Basic 6':   { tuition: 820, feeding: 190, bus: 130, pta: 60 },
+      'Basic 7':   { tuition: 880, feeding: 200, bus: 150, pta: 70 },
+      'Basic 8':   { tuition: 910, feeding: 200, bus: 150, pta: 70 },
+    };
+
+    function getClassTotalFee(cls, feeStructures = appState?.feeStructures || DEFAULT_CLASS_FEE_STRUCTURE) {
+      const f = feeStructures[cls] || DEFAULT_CLASS_FEE_STRUCTURE[cls];
+      return Number(f.tuition || 0) + Number(f.feeding || 0) + Number(f.bus || 0) + Number(f.pta || 0);
+    }
+
+    function getStudentRequiredTotal(student) {
+      return Number(student.tuition || 0) + Number(student.feeding || 0) + Number(student.bus || 0) + Number(student.pta || 0);
+    }
+
+    const SUBJECTS_EARLY = [
+      'Literacy (Phonics & Writing)',
+      'Numeracy',
+      'Our World Our People (OWOP)',
+      'Creative Arts',
+      'Physical Education'
+    ];
+
+    const SUBJECTS_BASIC = [
+      'English Language',
+      'Mathematics',
+      'Science',
+      'Computing (ICT)',
+      'Ghanaian Language (Twi / Ga)',
+      'Religious & Moral Education (RME)',
+      'Our World Our People (OWOP) / Social Studies',
+      'Creative Arts & Design'
+    ];
+
+    function buildInitialData() {
+      const rawStudents = [
+        // CRECHE (25)
+        { name: 'Afagbenu, Chloe Klenam', cls: 'Crèche', parent: 'David Afagbenu', phone: '0554306602', paid: 800 },
+        { name: 'Akoatlim, Mckayla', cls: 'Crèche', parent: 'Godfred AKoatlim', phone: '0535888714', paid: 500 },
+        { name: 'Amponsah Micheala Ohenewaa', cls: 'Crèche', parent: 'Amponsah Clement', phone: '0247528355', paid: 800 },
+        { name: 'Aseda Stacy Aquah', cls: 'Crèche', parent: 'Frederick Acquah', phone: '0543234143', paid: 800 },
+        { name: 'David Kwakye', cls: 'Crèche', parent: 'Mavis', phone: '0548619292', paid: 350 },
+        { name: 'Dede Tetteh Delony', cls: 'Crèche', parent: 'Justice Tetteh', phone: '0599475003', paid: 800 },
+        { name: 'Esther Kankam', cls: 'Crèche', parent: 'Faustina Ampomah', phone: '0556636500', paid: 400 },
+        { name: 'FaridAbdulai Seidu', cls: 'Crèche', parent: 'Abdulai Seidu', phone: '0244199362', paid: 800 },
+        { name: 'Ibrahim Mohammed', cls: 'Crèche', parent: '', phone: '', paid: 0 },
+        { name: 'Jayson Kwadjo Kyei', cls: 'Crèche', parent: 'Alexander Ago', phone: '0547698607', paid: 500 },
+        { name: 'Konadu Edlyn', cls: 'Crèche', parent: 'Edward Amoah', phone: '0547321350', paid: 800 },
+        { name: 'Macklin, Opoku', cls: 'Crèche', parent: 'Opoku Micheal', phone: '0243372123', paid: 400 },
+        { name: 'Mamfe, Danica Asante', cls: 'Crèche', parent: 'Samuel Asante Mamfe', phone: '0256329490', paid: 800 },
+        { name: 'Maxwell, Amegadzi', cls: 'Crèche', parent: 'Enock Amegadzi', phone: '0545995176', paid: 550 },
+        { name: 'Memunatu, Mubarak', cls: 'Crèche', parent: 'Mubarack Umar', phone: '0554035468', paid: 800 },
+        { name: 'Micheala, Amevor Kekeli', cls: 'Crèche', parent: 'Cyril Amevor', phone: '0246038534', paid: 600 },
+        { name: 'Murtala Shaibu', cls: 'Crèche', parent: 'Murtala Mohammed', phone: '0241230258', paid: 800 },
+        { name: 'Nissi, Atoboga', cls: 'Crèche', parent: 'Emmanuel Atoboga', phone: '0544673425', paid: 450 },
+        { name: 'Obadiah, Mireku', cls: 'Crèche', parent: 'Daniel Wiafe', phone: '0541155700', paid: 800 },
+        { name: 'Sampson Ofosu', cls: 'Crèche', parent: '', phone: '', paid: 0 },
+        { name: 'Samuel Oluwapamileria Aremu', cls: 'Crèche', parent: 'Micheal Aremu', phone: '0598707074', paid: 800 },
+        { name: 'Shafiu, Issah', cls: 'Crèche', parent: '', phone: '', paid: 0 },
+        { name: 'Stephanie Marvelous', cls: 'Crèche', parent: 'Djagbasu Francis', phone: '0246551302', paid: 500 },
+        { name: 'Yaw Isaac', cls: 'Crèche', parent: 'Rosemary Asuma', phone: '0532449053', paid: 800 },
+        { name: 'Yekeku Judith', cls: 'Crèche', parent: 'Amos Yekeku', phone: '0244896149', paid: 800 },
+
+        // NURSERY 1 (14)
+        { name: 'Amedzoko Ruth', cls: 'Nursery 1', parent: '', phone: '', paid: 0 },
+        { name: 'Anderson Madalisto A.P.', cls: 'Nursery 1', parent: '', phone: '', paid: 0 },
+        { name: 'Asante Joel Mamfe', cls: 'Nursery 1', parent: '', phone: '', paid: 0 },
+        { name: 'Boateng Janet Serwaa', cls: 'Nursery 1', parent: '', phone: '', paid: 0 },
+        { name: 'Dogbe Zoe', cls: 'Nursery 1', parent: '', phone: '', paid: 0 },
+        { name: 'Domingo Kelvin', cls: 'Nursery 1', parent: '', phone: '', paid: 0 },
+        { name: 'Edzesim Ivana', cls: 'Nursery 1', parent: '', phone: '', paid: 0 },
+        { name: 'Fianu Miracle', cls: 'Nursery 1', parent: '', phone: '', paid: 0 },
+        { name: 'Gadoufia, Perez Yao', cls: 'Nursery 1', parent: '', phone: '', paid: 0 },
+        { name: 'Mensah Comfort', cls: 'Nursery 1', parent: '', phone: '', paid: 0 },
+        { name: 'Mohammed Kausar', cls: 'Nursery 1', parent: '', phone: '', paid: 0 },
+        { name: 'Owusuwaa Enerstina Yedie', cls: 'Nursery 1', parent: '', phone: '', paid: 0 },
+        { name: 'Semodzi Helena', cls: 'Nursery 1', parent: '', phone: '', paid: 0 },
+        { name: 'Yaya Malik', cls: 'Nursery 1', parent: '', phone: '', paid: 0 },
+
+        // NURSERY 2 (19)
+        { name: 'Abubakar Sadick', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+        { name: 'Acquah Yeboah Lawrence', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+        { name: 'Addai Kankam Isaac Godslove', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+        { name: 'Adjei Inaya', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+        { name: 'Afagbenu Jason Jeromy', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+        { name: 'Agyapong Emmanuel', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+        { name: 'Anane Elikplim Godwin', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+        { name: 'Asemsro Edudzi Monica Mirielle', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+        { name: 'Boateng Listowel', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+        { name: 'Chizaram Greatness', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+        { name: 'Edudzi McCray', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+        { name: 'Gyampo Elikem Jason', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+        { name: 'Kwarteng, Daniel', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+        { name: 'Mohammed Zakari', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+        { name: 'Mohammed, Aidan', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+        { name: 'Obey Jaden', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+        { name: 'Quansah Kwaku Damian', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+        { name: 'Sika Duella', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+        { name: 'Tutuwaa Beatrice', cls: 'Nursery 2', parent: '', phone: '', paid: 0 },
+
+        // KG 1 (23)
+        { name: 'Abdullah Shaudya', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Ama Akpator Mawunyo Messiba', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Ankomah Edwin Nana Nyansah', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Asante Ezekiel', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Atoboga Frimpomaa Nikita', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Ayeboa Christian', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Bernice Agbenya', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Christabel Tengey', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Edwardina Adutwum Mensah', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Effah Nana Ama Lisa', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Emerald Assumeng Ankra', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Esther Boakye Sowah', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Hadassa Boakye Sowah', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Jackie Muwunyo', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Kumah Richfield', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Maxbel Arthur', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Mensah Papa Kwame Allotey', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Mohammed Ramadan', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Notepe Setornam', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Obrempong Kwame', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Odebea Emmanuella', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Owusu Nhyira Mawusi', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+        { name: 'Sefa Nti Joslin', cls: 'KG 1', parent: '', phone: '', paid: 0 },
+
+        // KG 2 (10)
+        { name: 'Adnan Raihana', cls: 'KG 2', parent: '', phone: '', paid: 0 },
+        { name: 'Akese Aseiduwaa Charity', cls: 'KG 2', parent: '', phone: '', paid: 0 },
+        { name: 'Asare Sika Lawrence', cls: 'KG 2', parent: '', phone: '', paid: 0 },
+        { name: 'Brago Selina Agyarko', cls: 'KG 2', parent: '', phone: '', paid: 0 },
+        { name: 'Elikem Asemsro Keren Anna', cls: 'KG 2', parent: '', phone: '', paid: 0 },
+        { name: 'Nana Ama Miracle Gabriella', cls: 'KG 2', parent: '', phone: '', paid: 0 },
+        { name: 'Oblado Kwaku Dela Samuel', cls: 'KG 2', parent: '', phone: '', paid: 0 },
+        { name: 'Opoku Michaella', cls: 'KG 2', parent: '', phone: '', paid: 0 },
+        { name: 'Semordzi Jinael', cls: 'KG 2', parent: '', phone: '', paid: 0 },
+        { name: 'Tei-Wayo David', cls: 'KG 2', parent: '', phone: '', paid: 0 },
+
+        // BASIC 1 (17)
+        { name: 'Acheampong Gloria', cls: 'Basic 1', parent: '', phone: '', paid: 0 },
+        { name: 'Agbemadi Mawuena', cls: 'Basic 1', parent: '', phone: '', paid: 0 },
+        { name: 'Agyapong Isaac', cls: 'Basic 1', parent: '', phone: '', paid: 0 },
+        { name: 'Anim Annabel', cls: 'Basic 1', parent: '', phone: '', paid: 0 },
+        { name: 'Arthur Jehoshaphat Nkunim', cls: 'Basic 1', parent: '', phone: '', paid: 0 },
+        { name: 'Dogbe Derrick', cls: 'Basic 1', parent: '', phone: '', paid: 0 },
+        { name: 'Gabriel Kwesi', cls: 'Basic 1', parent: '', phone: '', paid: 0 },
+        { name: 'Gyasi Ama Agyeiwaa', cls: 'Basic 1', parent: '', phone: '', paid: 0 },
+        { name: 'Kwakye Sika Sarah', cls: 'Basic 1', parent: '', phone: '', paid: 0 },
+        { name: 'Mohammed Siyam', cls: 'Basic 1', parent: '', phone: '', paid: 0 },
+        { name: 'Odoom Emmanuel', cls: 'Basic 1', parent: '', phone: '', paid: 0 },
+        { name: 'Okyere Asabea Nkunim', cls: 'Basic 1', parent: '', phone: '', paid: 0 },
+        { name: 'Owusu Elijah', cls: 'Basic 1', parent: '', phone: '', paid: 0 },
+        { name: 'Owusu Elisha', cls: 'Basic 1', parent: '', phone: '', paid: 0 },
+        { name: 'Tawiah Makafui Harvey', cls: 'Basic 1', parent: '', phone: '', paid: 0 },
+        { name: 'Tengey Lord Seli', cls: 'Basic 1', parent: '', phone: '', paid: 0 },
+        { name: 'Voegbelo Elorm Sarah', cls: 'Basic 1', parent: '', phone: '', paid: 0 },
+
+        // BASIC 2 (15)
+        { name: 'Adomako Owusu Odo', cls: 'Basic 2', parent: '', phone: '', paid: 0 },
+        { name: 'Afagbenu Jaden Lael', cls: 'Basic 2', parent: '', phone: '', paid: 0 },
+        { name: 'Agbenya Ernest', cls: 'Basic 2', parent: '', phone: '', paid: 0 },
+        { name: 'Boateng Adom Andril', cls: 'Basic 2', parent: '', phone: '', paid: 0 },
+        { name: 'Borsu Aadil', cls: 'Basic 2', parent: '', phone: '', paid: 0 },
+        { name: 'Brako Nyamekye Adwoa Adwoa', cls: 'Basic 2', parent: '', phone: '', paid: 0 },
+        { name: 'Effah Coleman Reena', cls: 'Basic 2', parent: '', phone: '', paid: 0 },
+        { name: 'Inkoom Jeffrey', cls: 'Basic 2', parent: '', phone: '', paid: 0 },
+        { name: 'Johnson Sudais', cls: 'Basic 2', parent: '', phone: '', paid: 0 },
+        { name: 'Marvelous Blessing', cls: 'Basic 2', parent: '', phone: '', paid: 0 },
+        { name: 'Offeibea Jacklyn', cls: 'Basic 2', parent: '', phone: '', paid: 0 },
+        { name: 'Opoku Marfo Achiaa', cls: 'Basic 2', parent: '', phone: '', paid: 0 },
+        { name: 'Oppong Bekoe Afia Nhyira', cls: 'Basic 2', parent: '', phone: '', paid: 0 },
+        { name: 'Owusu Daniel', cls: 'Basic 2', parent: '', phone: '', paid: 0 },
+        { name: 'Segoe Midad Serena', cls: 'Basic 2', parent: '', phone: '', paid: 0 },
+
+        // BASIC 3 (14)
+        { name: 'Abdul Fatawu Mufty', cls: 'Basic 3', parent: '', phone: '', paid: 0 },
+        { name: 'Amankwah Ransford', cls: 'Basic 3', parent: '', phone: '', paid: 0 },
+        { name: 'Amponsah B. Lordina', cls: 'Basic 3', parent: '', phone: '', paid: 0 },
+        { name: 'Asante Joana', cls: 'Basic 3', parent: '', phone: '', paid: 0 },
+        { name: 'Danso K. Majesty', cls: 'Basic 3', parent: '', phone: '', paid: 0 },
+        { name: 'Gbelenfo A. Naa Jineal', cls: 'Basic 3', parent: '', phone: '', paid: 0 },
+        { name: 'Kamaah A. Agyeiwaa', cls: 'Basic 3', parent: '', phone: '', paid: 0 },
+        { name: 'Kwakye Abraham', cls: 'Basic 3', parent: '', phone: '', paid: 0 },
+        { name: 'Mensah O. Adepa', cls: 'Basic 3', parent: '', phone: '', paid: 0 },
+        { name: 'Oduro D. McKayla', cls: 'Basic 3', parent: '', phone: '', paid: 0 },
+        { name: 'Quansah, O. Georgina', cls: 'Basic 3', parent: '', phone: '', paid: 0 },
+        { name: 'Seidu Samira', cls: 'Basic 3', parent: '', phone: '', paid: 0 },
+        { name: 'Somuah Nana Kofi', cls: 'Basic 3', parent: '', phone: '', paid: 0 },
+        { name: 'Tei-Wayo, Jacob', cls: 'Basic 3', parent: '', phone: '', paid: 0 },
+
+        // BASIC 4 (13)
+        { name: 'Acquah Lawerencia', cls: 'Basic 4', parent: '', phone: '', paid: 0 },
+        { name: 'Adjei Adom Emmanuel', cls: 'Basic 4', parent: '', phone: '', paid: 0 },
+        { name: 'Andisson Joyce Aseda', cls: 'Basic 4', parent: '', phone: '', paid: 0 },
+        { name: 'Ankoma Joel', cls: 'Basic 4', parent: '', phone: '', paid: 0 },
+        { name: 'Arthur Nyemeye Michelle', cls: 'Basic 4', parent: '', phone: '', paid: 0 },
+        { name: 'Asante Enock', cls: 'Basic 4', parent: '', phone: '', paid: 0 },
+        { name: 'Ayew Derrick', cls: 'Basic 4', parent: '', phone: '', paid: 0 },
+        { name: 'Boakye Hannah', cls: 'Basic 4', parent: '', phone: '', paid: 0 },
+        { name: 'Danso Amoako Maud', cls: 'Basic 4', parent: '', phone: '', paid: 0 },
+        { name: 'Effah Gyasibea Elsie', cls: 'Basic 4', parent: '', phone: '', paid: 0 },
+        { name: 'Obeng Nhyira', cls: 'Basic 4', parent: '', phone: '', paid: 0 },
+        { name: 'Oduro Donatella', cls: 'Basic 4', parent: '', phone: '', paid: 0 },
+        { name: 'Oppong Kofi', cls: 'Basic 4', parent: '', phone: '', paid: 0 },
+
+        // BASIC 5 (18)
+        { name: 'Acheampong Scandilla', cls: 'Basic 5', parent: '', phone: '', paid: 0 },
+        { name: 'Addo Owusu Bismark', cls: 'Basic 5', parent: '', phone: '', paid: 0 },
+        { name: 'Agbemadi, Elikem', cls: 'Basic 5', parent: '', phone: '', paid: 0 },
+        { name: 'Anderson, Serwaa Angel', cls: 'Basic 5', parent: '', phone: '', paid: 0 },
+        { name: 'Bekoe, Sakyibea Akua Oppong', cls: 'Basic 5', parent: '', phone: '', paid: 0 },
+        { name: 'Dogbe, Emmanuella', cls: 'Basic 5', parent: '', phone: '', paid: 0 },
+        { name: 'Frimpong Nana Kelvin', cls: 'Basic 5', parent: '', phone: '', paid: 0 },
+        { name: 'Gyampo Tricia', cls: 'Basic 5', parent: '', phone: '', paid: 0 },
+        { name: 'Gyimah Inkoom Jeremiah', cls: 'Basic 5', parent: '', phone: '', paid: 0 },
+        { name: 'Ibrahim Huda', cls: 'Basic 5', parent: '', phone: '', paid: 0 },
+        { name: 'Kamaah Pomaa Mercy', cls: 'Basic 5', parent: '', phone: '', paid: 0 },
+        { name: 'Okai Stanley', cls: 'Basic 5', parent: '', phone: '', paid: 0 },
+        { name: 'Okine Joseph', cls: 'Basic 5', parent: '', phone: '', paid: 0 },
+        { name: 'Owusu Adepa Andrilla', cls: 'Basic 5', parent: '', phone: '', paid: 0 },
+        { name: 'Owusu Emmanuella', cls: 'Basic 5', parent: '', phone: '', paid: 0 },
+        { name: 'Sarpeh Clara', cls: 'Basic 5', parent: '', phone: '', paid: 0 },
+        { name: 'Tawiah Nhyira Akua', cls: 'Basic 5', parent: '', phone: '', paid: 0 },
+        { name: 'Uzoezie Miracle', cls: 'Basic 5', parent: '', phone: '', paid: 0 },
+
+        // BASIC 6 (12)
+        { name: 'Addo Owusu Joseph', cls: 'Basic 6', parent: '', phone: '', paid: 0 },
+        { name: 'Akuffo Nana Nhyira Marfo', cls: 'Basic 6', parent: '', phone: '', paid: 0 },
+        { name: 'Annani Mary', cls: 'Basic 6', parent: '', phone: '', paid: 0 },
+        { name: 'Asante Vida', cls: 'Basic 6', parent: '', phone: '', paid: 0 },
+        { name: 'Brako Ohene Nana Yaw', cls: 'Basic 6', parent: '', phone: '', paid: 0 },
+        { name: 'Edzesim Seth', cls: 'Basic 6', parent: '', phone: '', paid: 0 },
+        { name: 'Muhammed Sadick Abu', cls: 'Basic 6', parent: '', phone: '', paid: 0 },
+        { name: 'Nikoi Joseph', cls: 'Basic 6', parent: '', phone: '', paid: 0 },
+        { name: 'Odei Kyei Andrea', cls: 'Basic 6', parent: '', phone: '', paid: 0 },
+        { name: 'Oppong Bekoe Kezia', cls: 'Basic 6', parent: '', phone: '', paid: 0 },
+        { name: 'Sai Kelvin', cls: 'Basic 6', parent: '', phone: '', paid: 0 },
+        { name: 'Tengey Cyrus Sedem', cls: 'Basic 6', parent: '', phone: '', paid: 0 },
+
+        // BASIC 7 (7)
+        { name: 'Acheampong Ninete', cls: 'Basic 7', parent: '', phone: '', paid: 0 },
+        { name: 'Appiah Karen', cls: 'Basic 7', parent: '', phone: '', paid: 0 },
+        { name: 'Awelinga Christian', cls: 'Basic 7', parent: '', phone: '', paid: 0 },
+        { name: 'Frimpong Francis', cls: 'Basic 7', parent: '', phone: '', paid: 0 },
+        { name: 'Gyimah Pomaa Huberta', cls: 'Basic 7', parent: '', phone: '', paid: 0 },
+        { name: 'Gyimah Sarfo Hubert', cls: 'Basic 7', parent: '', phone: '', paid: 0 },
+        { name: 'Yeboah Yvonne', cls: 'Basic 7', parent: '', phone: '', paid: 0 },
+
+        // BASIC 8 (7)
+        { name: 'Asante Theresa', cls: 'Basic 8', parent: '', phone: '', paid: 0 },
+        { name: 'Awelinga David', cls: 'Basic 8', parent: '', phone: '', paid: 0 },
+        { name: 'Edzesim Shilla', cls: 'Basic 8', parent: '', phone: '', paid: 0 },
+        { name: 'Frimpong Gloria', cls: 'Basic 8', parent: '', phone: '', paid: 0 },
+        { name: 'Gyimah Ellen', cls: 'Basic 8', parent: '', phone: '', paid: 0 },
+        { name: 'Kobi Olivia', cls: 'Basic 8', parent: '', phone: '', paid: 0 },
+        { name: 'Kumador Vivian', cls: 'Basic 8', parent: '', phone: '', paid: 0 }
+      ];
+
+      const feeStructures = JSON.parse(JSON.stringify(DEFAULT_CLASS_FEE_STRUCTURE));
+
+      const students = rawStudents.map((s, idx) => {
+        const feeStruct = feeStructures[s.cls];
+        const isEarly = ['Crèche', 'Nursery 1', 'Nursery 2', 'KG 1', 'KG 2'].includes(s.cls);
+        const subjects = isEarly ? SUBJECTS_EARLY : SUBJECTS_BASIC;
+        const scores = {};
+        subjects.forEach((subj, sIdx) => {
+          const classScore = 36 + ((idx * 3 + sIdx * 5) % 14);
+          const examScore = 34 + ((idx * 7 + sIdx * 3) % 16);
+          scores[subj] = { classScore, examScore };
+        });
+
+        return {
+          id: 'STU-' + (1001 + idx),
+          name: s.name,
+          cls: s.cls,
+          parent: s.parent,
+          phone: s.phone,
+          tuition: feeStruct.tuition,
+          feeding: feeStruct.feeding,
+          bus: feeStruct.bus,
+          pta: feeStruct.pta,
+          customFee: false,
+          paid: s.paid,
+          scores,
+          remark: 'Shows steady progress and active participation in class activities.'
+        };
+      });
+
+      const todayStr = getTodayISO();
+      const attendance = {};
+      attendance[todayStr] = {};
+      students.forEach((s, idx) => {
+        if (idx % 17 === 0) attendance[todayStr][s.id] = 'Absent';
+        else if (idx % 11 === 0) attendance[todayStr][s.id] = 'Late';
+        else attendance[todayStr][s.id] = 'Present';
+      });
+
+      return { students, attendance, feeStructures };
+    }
+
+    // ==================== STATE MANAGEMENT ====================
+    let appState = loadState();
+    if (!appState.feeStructures) {
+      appState.feeStructures = JSON.parse(JSON.stringify(DEFAULT_CLASS_FEE_STRUCTURE));
+      saveState();
+    }
+    let registerSortAsc = true;
+    let isAdminAuthenticated = false;
+    let activeAdminSubTab = 'register';
+    let pendingAdminCallback = null;
+    let isDashboardActiveColor = typeof appState.dashboardActiveColor === 'boolean'
+      ? appState.dashboardActiveColor
+      : true;
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (e) {
+        console.error('Failed to read localStorage:', e);
+      }
+      const initial = buildInitialData();
+      saveState(initial);
+      return initial;
+    }
+
+    function saveState(state = appState) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save localStorage:', e);
+      }
+    }
+
+    // ==================== NAVIGATION & UI HELPERS ====================
+    const TAB_META = {
+      dashboard: { title: 'Dashboard', subtitle: 'Crèche to Basic 8 School Overview' },
+      admin: { title: 'Admin Portal', subtitle: 'Register, Attendance, Assessments & Fees (GH₵)' }
+    };
+
+    const ADMIN_SUBTAB_META = {
+      register:          { title: 'Admin • Student & Parent Register', subtitle: 'Alphabetical class rosters with guardian contacts' },
+      attendance:        { title: 'Admin • Daily Attendance Tracker', subtitle: 'Mark daily learner presence across Crèche – Basic 8' },
+      'marked-register': { title: 'Admin • Marked Register', subtitle: 'Inspect marked roll call records & optionally download' },
+      assessments:       { title: 'Admin • Assessments & Terminal Report', subtitle: 'NaCCA / GES 50% Class + 50% Exam Score Grading' },
+      fees:              { title: 'Admin • Fees & Accounts (GH₵)', subtitle: 'Track tuition, feeding/bus fees, balances & receipts' }
+    };
+
+    function syncAdminLockUI() {
+      const lockIcon = document.getElementById('admin-nav-lock-icon');
+      const lockSessionBtn = document.getElementById('admin-lock-btn');
+      if (lockIcon) {
+        lockIcon.setAttribute('data-lucide', isAdminAuthenticated ? 'unlock' : 'lock');
+        lockIcon.className = isAdminAuthenticated
+          ? 'w-3.5 h-3.5 text-accent-600'
+          : 'w-3.5 h-3.5 text-slate-400';
+      }
+      if (lockSessionBtn) {
+        lockSessionBtn.classList.toggle('hidden', !isAdminAuthenticated);
+      }
+      syncDashboardActiveToggleUI();
+      lucide.createIcons();
+    }
+
+    function syncDashboardActiveToggleUI() {
+      const btn = document.getElementById('admin-active-toggle-btn');
+      const dot = document.getElementById('admin-active-dot');
+      const label = document.getElementById('admin-active-label');
+      if (!btn || !dot || !label) return;
+
+      btn.setAttribute('aria-pressed', String(isDashboardActiveColor));
+      if (isDashboardActiveColor) {
+        btn.className =
+          'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-semibold transition-all';
+        dot.className = 'w-2 h-2 rounded-full bg-brand-600';
+        label.textContent = 'Active: ON';
+      } else {
+        btn.className =
+          'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition-all';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        label.textContent = 'Active: OFF (Ash)';
+      }
+    }
+
+    function toggleDashboardActiveMode() {
+      isDashboardActiveColor = !isDashboardActiveColor;
+      appState.dashboardActiveColor = isDashboardActiveColor;
+      saveState();
+      syncDashboardActiveToggleUI();
+      renderDashboard();
+      showToast(
+        isDashboardActiveColor
+          ? 'Active button turned ON: Dashboard colors restored.'
+          : 'Active button turned OFF: Dashboard switched to ash.'
+      );
+    }
+
+    function openAdminPortal(subTab = activeAdminSubTab, afterUnlock = null) {
+      if (subTab && ADMIN_SUBTAB_META[subTab]) {
+        activeAdminSubTab = subTab;
+      }
+      if (isAdminAuthenticated) {
+        switchTab('admin');
+        switchAdminSubTab(activeAdminSubTab);
+        if (typeof afterUnlock === 'function') afterUnlock();
+        return;
+      }
+      pendingAdminCallback = afterUnlock;
+      const modal = document.getElementById('admin-login-modal');
+      document.getElementById('admin-login-form').reset();
+      document.getElementById('admin-login-error').classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+      document.getElementById('admin-username-input').focus();
+    }
+
+    function closeAdminLoginModal() {
+      pendingAdminCallback = null;
+      const modal = document.getElementById('admin-login-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('admin-username-input').value.trim();
+      const password = document.getElementById('admin-password-input').value;
+
+      if (username === 'ADMIN' && password === 'Admin') {
+        const cb = pendingAdminCallback;
+        isAdminAuthenticated = true;
+        closeAdminLoginModal();
+        syncAdminLockUI();
+        switchTab('admin');
+        switchAdminSubTab(activeAdminSubTab);
+        showToast('Admin unlocked.');
+        if (typeof cb === 'function') cb();
+      } else {
+        document.getElementById('admin-login-error').classList.remove('hidden');
+      }
+    }
+
+    function lockAdminSession() {
+      isAdminAuthenticated = false;
+      pendingAdminCallback = null;
+      syncAdminLockUI();
+      switchTab('dashboard');
+      showToast('Admin session locked.');
+    }
+
+    function switchAdminSubTab(subTabId) {
+      if (!isAdminAuthenticated) {
+        openAdminPortal(subTabId);
+        return;
+      }
+      activeAdminSubTab = subTabId;
+
+      document.querySelectorAll('.admin-sub-btn').forEach(btn => {
+        const isTarget = btn.getAttribute('data-subtab') === subTabId;
+        btn.className = isTarget
+          ? 'admin-sub-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-brand-600 text-white shadow-xs transition-all'
+          : 'admin-sub-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all';
+      });
+
+      document.querySelectorAll('.admin-subview').forEach(view => view.classList.add('hidden'));
+      const targetSubView = document.getElementById(`subview-${subTabId}`);
+      if (targetSubView) targetSubView.classList.remove('hidden');
+
+      if (ADMIN_SUBTAB_META[subTabId]) {
+        document.getElementById('page-title').textContent = ADMIN_SUBTAB_META[subTabId].title;
+        document.getElementById('page-subtitle').textContent = ADMIN_SUBTAB_META[subTabId].subtitle;
+      }
+
+      if (subTabId === 'register') renderRegister();
+      if (subTabId === 'attendance') renderAttendance();
+      if (subTabId === 'marked-register') renderMarkedRegister();
+      if (subTabId === 'assessments') onReportClassChange();
+      if (subTabId === 'fees') renderFees();
+
+      lucide.createIcons();
+    }
+
+    function switchTab(tabId) {
+      if (tabId === 'admin' && !isAdminAuthenticated) {
+        openAdminPortal(activeAdminSubTab);
+        return;
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isTarget = btn.getAttribute('data-tab') === tabId;
+        if (isTarget) {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all bg-brand-600 text-white shadow-sm';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all';
+        }
+      });
+
+      document.querySelectorAll('.module-view').forEach(view => view.classList.add('hidden'));
+      const targetView = document.getElementById(`view-${tabId}`);
+      if (targetView) targetView.classList.remove('hidden');
+
+      document.getElementById('page-title').textContent = TAB_META[tabId].title;
+      document.getElementById('page-subtitle').textContent = TAB_META[tabId].subtitle;
+
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleSidebar();
+      }
+
+      if (tabId === 'dashboard') {
+        renderDashboard();
+      } else if (tabId === 'admin') {
+        switchAdminSubTab(activeAdminSubTab);
+      }
+
+      lucide.createIcons();
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success' ? 'bg-slate-900 text-white' : 'bg-accent-700 text-white';
+      toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all transform translate-y-2 opacity-0`;
+      toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle-2' : 'alert-circle'}" class="w-4 h-4 text-accent-400 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    function formatGHS(amount) {
+      return 'GH₵ ' + Number(amount).toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getFeeStatus(student) {
+      const total = getStudentRequiredTotal(student);
+      const balance = Math.max(0, total - student.paid);
+      if (balance === 0) return 'Paid';
+      if (student.paid > 0) return 'Partial';
+      return 'Owing';
+    }
+
+    function populateClassDropdowns() {
+      const regFilter = document.getElementById('register-class-filter');
+      const attSelect = document.getElementById('attendance-class-select');
+      const markedSelect = document.getElementById('marked-class-select');
+      const repSelect = document.getElementById('report-class-select');
+      const newStuSelect = document.getElementById('new-student-class');
+      const editStuSelect = document.getElementById('edit-student-class');
+
+      CLASSES.forEach(cls => {
+        if (regFilter) regFilter.add(new Option(cls, cls));
+        if (attSelect) attSelect.add(new Option(cls, cls));
+        if (markedSelect) markedSelect.add(new Option(cls, cls));
+        if (repSelect) repSelect.add(new Option(cls, cls));
+        if (newStuSelect) newStuSelect.add(new Option(cls, cls));
+        if (editStuSelect) editStuSelect.add(new Option(cls, cls));
+      });
+    }
+
+    // ==================== 1. DASHBOARD RENDERING ====================
+    function renderDashboard() {
+      const active = Boolean(isDashboardActiveColor);
+      const students = appState.students;
+      const totalStudents = students.length;
+      document.getElementById('kpi-total-students').textContent = totalStudents;
+
+      const today = getTodayISO();
+      const todayRecords = appState.attendance[today] || {};
+      let presentCount = 0;
+      students.forEach(s => {
+        const st = todayRecords[s.id];
+        if (st === 'Present' || st === 'Late') presentCount++;
+      });
+      const rate = totalStudents > 0 ? Math.round((presentCount / totalStudents) * 100) : 0;
+      document.getElementById('kpi-attendance-rate').textContent = `${rate}%`;
+      document.getElementById('kpi-attendance-detail').textContent = `${presentCount} / ${totalStudents} Present Today`;
+
+      let totalExpected = 0;
+      let totalPaid = 0;
+      students.forEach(s => {
+        totalExpected += getStudentRequiredTotal(s);
+        totalPaid += s.paid;
+      });
+      const totalBalance = Math.max(0, totalExpected - totalPaid);
+      document.getElementById('kpi-fees-collected').textContent = 'GH₵ ' + totalPaid.toLocaleString();
+      document.getElementById('kpi-fees-balance').textContent = 'Balance: GH₵ ' + totalBalance.toLocaleString();
+
+      // Style KPI accents & class badge based on Active toggle
+      const attDetailEl = document.getElementById('kpi-attendance-detail');
+      const feesBalEl = document.getElementById('kpi-fees-balance');
+      if (attDetailEl) {
+        attDetailEl.className = active
+          ? 'text-xs text-brand-700 font-semibold mt-1.5'
+          : 'text-xs text-zinc-500 font-semibold mt-1.5';
+      }
+      if (feesBalEl) {
+        feesBalEl.className = active
+          ? 'text-xs text-accent-700 font-semibold mt-1.5'
+          : 'text-xs text-zinc-500 font-semibold mt-1.5';
+      }
+
+      const kpiCards = document.querySelectorAll('#view-dashboard > div:first-child > div');
+      kpiCards.forEach((card, idx) => {
+        const iconBox = card.querySelector('div:last-child');
+        if (!iconBox) return;
+        if (!active) {
+          iconBox.className = 'w-11 h-11 rounded-xl bg-zinc-200 text-zinc-600 flex items-center justify-center';
+        } else if (idx === 0 || idx === 2) {
+          iconBox.className = 'w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center';
+        } else {
+          iconBox.className = 'w-11 h-11 rounded-xl bg-accent-50 text-accent-600 flex items-center justify-center';
+        }
+      });
+
+      const levelsBadge = document.querySelector('#view-dashboard .lg\\:col-span-2 span.rounded-full');
+      if (levelsBadge) {
+        levelsBadge.className = active
+          ? 'text-xs font-semibold text-accent-700 bg-accent-50 border border-accent-200 px-3 py-1 rounded-full self-start'
+          : 'text-xs font-semibold text-zinc-600 bg-zinc-200 border border-zinc-300 px-3 py-1 rounded-full self-start';
+      }
+
+      const chartContainer = document.getElementById('enrollment-chart');
+      const countsByClass = CLASSES.map(cls => ({
+        cls,
+        count: students.filter(s => s.cls === cls).length
+      }));
+      const maxCount = Math.max(...countsByClass.map(c => c.count), 1);
+
+      chartContainer.innerHTML = countsByClass.map((item, idx) => {
+        const pct = Math.round((item.count / maxCount) * 100);
+        const barColor = !active
+          ? (idx % 2 === 0 ? 'bg-zinc-500' : 'bg-zinc-400')
+          : (idx % 2 === 0 ? 'bg-brand-600' : 'bg-accent-500');
+        return `
+          <div class="flex items-center gap-3 text-xs">
+            <div class="w-20 font-semibold ${active ? 'text-slate-700' : 'text-zinc-600'} shrink-0">${item.cls}</div>
+            <div class="flex-1 ${active ? 'bg-slate-100' : 'bg-zinc-200'} h-3 rounded-full overflow-hidden">
+              <div class="${barColor} h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+            <div class="w-12 text-right font-bold ${active ? 'text-slate-800' : 'text-zinc-700'}">${item.count}</div>
+          </div>
+        `;
+      }).join('');
+
+      const earlyCount = students.filter(s => ['Crèche', 'Nursery 1', 'Nursery 2', 'KG 1', 'KG 2'].includes(s.cls)).length;
+      const lowerPrimaryCount = students.filter(s => ['Basic 1', 'Basic 2', 'Basic 3'].includes(s.cls)).length;
+      const upperPrimaryCount = students.filter(s => ['Basic 4', 'Basic 5', 'Basic 6'].includes(s.cls)).length;
+      const jhsCount = students.filter(s => ['Basic 7', 'Basic 8'].includes(s.cls)).length;
+
+      document.getElementById('department-summary').innerHTML = `
+        <div class="flex items-center justify-between p-2.5 rounded-xl ${active ? 'bg-brand-50/70' : 'bg-zinc-200/80'}">
+          <span class="${active ? 'text-slate-700' : 'text-zinc-700'} font-medium">Early Childhood (Crèche – KG 2)</span>
+          <span class="font-bold ${active ? 'text-brand-700' : 'text-zinc-700'}">${earlyCount}</span>
+        </div>
+        <div class="flex items-center justify-between p-2.5 rounded-xl ${active ? 'bg-slate-50' : 'bg-zinc-100'}">
+          <span class="${active ? 'text-slate-600' : 'text-zinc-600'} font-medium">Lower Primary (Basic 1 – 3)</span>
+          <span class="font-bold ${active ? 'text-slate-900' : 'text-zinc-700'}">${lowerPrimaryCount}</span>
+        </div>
+        <div class="flex items-center justify-between p-2.5 rounded-xl ${active ? 'bg-slate-50' : 'bg-zinc-100'}">
+          <span class="${active ? 'text-slate-600' : 'text-zinc-600'} font-medium">Upper Primary (Basic 4 – 6)</span>
+          <span class="font-bold ${active ? 'text-slate-900' : 'text-zinc-700'}">${upperPrimaryCount}</span>
+        </div>
+        <div class="flex items-center justify-between p-2.5 rounded-xl ${active ? 'bg-accent-50/70' : 'bg-zinc-200/80'}">
+          <span class="${active ? 'text-slate-700' : 'text-zinc-700'} font-medium">Junior High (Basic 7 – 8)</span>
+          <span class="font-bold ${active ? 'text-accent-700' : 'text-zinc-700'}">${jhsCount}</span>
+        </div>
+      `;
+    }
+
+    // ==================== 2. STUDENT & PARENT REGISTER ====================
+    function toggleRegisterSort() {
+      registerSortAsc = !registerSortAsc;
+      document.getElementById('register-sort-label').textContent = registerSortAsc ? 'A – Z' : 'Z – A';
+      renderRegister();
+    }
+
+    function renderRegister() {
+      const search = document.getElementById('register-search').value.trim().toLowerCase();
+      const classFilter = document.getElementById('register-class-filter').value;
+      const tbody = document.getElementById('register-table-body');
+
+      const classesToRender = classFilter === 'ALL' ? CLASSES : [classFilter];
+      let html = '';
+      let totalShown = 0;
+
+      classesToRender.forEach(cls => {
+        let groupStudents = appState.students.filter(s => s.cls === cls);
+
+        groupStudents.sort((a, b) => {
+          return registerSortAsc
+            ? a.name.localeCompare(b.name)
+            : b.name.localeCompare(a.name);
+        });
+
+        if (search) {
+          groupStudents = groupStudents.filter(s =>
+            s.name.toLowerCase().includes(search) ||
+            (s.parent || '').toLowerCase().includes(search) ||
+            (s.phone || '').includes(search)
+          );
+        }
+
+        if (groupStudents.length === 0) return;
+        totalShown += groupStudents.length;
+
+        html += `
+          <tr class="bg-brand-50/90 border-y border-brand-100">
+            <td colspan="7" class="py-2.5 px-4 font-bold text-xs uppercase tracking-wider text-brand-900">
+              ${cls} — ${groupStudents.length} Learner${groupStudents.length === 1 ? '' : 's'}
+            </td>
+          </tr>
+        `;
+
+        groupStudents.forEach((student, idx) => {
+          const status = getFeeStatus(student);
+          const badgeClass =
+            status === 'Paid'
+              ? 'bg-brand-50 text-brand-700 border-brand-200'
+              : status === 'Partial'
+              ? 'bg-accent-50 text-accent-700 border-accent-200'
+              : 'bg-rose-50 text-rose-700 border-rose-200';
+
+          html += `
+            <tr class="hover:bg-slate-50/90 transition-colors">
+              <td class="py-3 px-4 font-semibold text-slate-500">${idx + 1}</td>
+              <td class="py-3 px-4 font-semibold text-slate-900">${student.name}</td>
+              <td class="py-3 px-4 text-slate-600"><span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-medium">${student.cls}</span></td>
+              <td class="py-3 px-4 text-slate-700">${student.parent || '—'}</td>
+              <td class="py-3 px-4 font-mono text-xs text-slate-700">${student.phone || '—'}</td>
+              <td class="py-3 px-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${badgeClass}">
+                  ${status}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-right no-print">
+                <button type="button" onclick="openEditStudentModal('${student.id}')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 hover:underline mr-3">Edit</button>
+                <button type="button" onclick="openPaymentModal('${student.id}')" class="text-xs font-semibold text-accent-700 hover:text-accent-800 hover:underline mr-3">Fees</button>
+                <button type="button" onclick="deleteStudent('${student.id}')" class="text-xs font-medium text-rose-600 hover:text-rose-800 hover:underline">Remove</button>
+              </td>
+            </tr>
+          `;
+        });
+      });
+
+      if (totalShown === 0) {
+        html = `
+          <tr>
+            <td colspan="7" class="py-10 text-center text-slate-400 text-sm">
+              No matching student or parent records found.
+            </td>
+          </tr>
+        `;
+      }
+
+      tbody.innerHTML = html;
+      document.getElementById('register-count-caption').textContent = `Showing ${totalShown} student record${totalShown === 1 ? '' : 's'} arranged alphabetically by class`;
+    }
+
+    function openAddStudentModal() {
+      const modal = document.getElementById('add-student-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      syncNewStudentRequiredFee();
+      document.getElementById('new-student-name').focus();
+    }
+
+    function syncNewStudentRequiredFee() {
+      const cls = document.getElementById('new-student-class').value || CLASSES[0];
+      const f = appState.feeStructures[cls] || DEFAULT_CLASS_FEE_STRUCTURE[cls];
+      const total = getClassTotalFee(cls);
+      document.getElementById('new-student-required').value = total;
+      document.getElementById('new-student-fee-hint').textContent =
+        `${cls} schedule: Tuition GH₵ ${f.tuition} + Feeding GH₵ ${f.feeding} + Bus GH₵ ${f.bus} + PTA GH₵ ${f.pta} = GH₵ ${total}`;
+    }
+
+    function closeAddStudentModal() {
+      const modal = document.getElementById('add-student-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('add-student-form').reset();
+    }
+
+    function openEditStudentModal(studentId) {
+      const student = appState.students.find(s => s.id === studentId);
+      if (!student) return;
+
+      document.getElementById('edit-student-id').value = student.id;
+      document.getElementById('edit-student-name').value = student.name || '';
+      document.getElementById('edit-student-class').value = student.cls || CLASSES[0];
+      document.getElementById('edit-parent-name').value = student.parent || '';
+      document.getElementById('edit-parent-phone').value = student.phone || '';
+
+      const modal = document.getElementById('edit-student-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+      document.getElementById('edit-student-name').focus();
+    }
+
+    function closeEditStudentModal() {
+      const modal = document.getElementById('edit-student-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('edit-student-form').reset();
+    }
+
+    function handleUpdateStudent(e) {
+      e.preventDefault();
+      const studentId = document.getElementById('edit-student-id').value;
+      const student = appState.students.find(s => s.id === studentId);
+      if (!student) return;
+
+      const updatedName = document.getElementById('edit-student-name').value.trim();
+      const updatedClass = document.getElementById('edit-student-class').value;
+      const updatedParent = document.getElementById('edit-parent-name').value.trim();
+      const updatedPhone = document.getElementById('edit-parent-phone').value.trim();
+
+      if (!updatedName || !updatedClass) return;
+
+      const classChanged = student.cls !== updatedClass;
+      student.name = updatedName;
+      student.cls = updatedClass;
+      student.parent = updatedParent;
+      student.phone = updatedPhone;
+
+      if (classChanged && !student.customFee) {
+        const f = appState.feeStructures[updatedClass] || DEFAULT_CLASS_FEE_STRUCTURE[updatedClass];
+        student.tuition = f.tuition;
+        student.feeding = f.feeding;
+        student.bus = f.bus;
+        student.pta = f.pta;
+      }
+
+      saveState();
+      closeEditStudentModal();
+      renderDashboard();
+      renderRegister();
+      renderFees();
+      showToast(`Updated record for ${updatedName}.`);
+    }
+
+    function handleAddStudent(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-student-name').value.trim();
+      const cls = document.getElementById('new-student-class').value;
+      const parent = document.getElementById('new-parent-name').value.trim();
+      const phone = document.getElementById('new-parent-phone').value.trim();
+      const requiredTotal = Math.max(0, Number(document.getElementById('new-student-required').value) || 0);
+      const deposit = Math.max(0, Number(document.getElementById('new-student-deposit').value) || 0);
+
+      if (!name || !cls || !parent || !phone) return;
+
+      const feeStruct = appState.feeStructures[cls] || DEFAULT_CLASS_FEE_STRUCTURE[cls];
+      const classDefaultTotal = getClassTotalFee(cls);
+      const isCustom = requiredTotal !== classDefaultTotal;
+
+      let tuition = feeStruct.tuition;
+      let feeding = feeStruct.feeding;
+      let bus = feeStruct.bus;
+      let pta = feeStruct.pta;
+      if (isCustom) {
+        const extras = feeding + bus + pta;
+        if (requiredTotal >= extras) {
+          tuition = requiredTotal - extras;
+        } else {
+          tuition = requiredTotal;
+          feeding = 0;
+          bus = 0;
+          pta = 0;
+        }
+      }
+
+      const isEarly = ['Crèche', 'Nursery 1', 'Nursery 2', 'KG 1', 'KG 2'].includes(cls);
+      const subjects = isEarly ? SUBJECTS_EARLY : SUBJECTS_BASIC;
+      const scores = {};
+      subjects.forEach(subj => {
+        scores[subj] = { classScore: 40, examScore: 40 };
+      });
+
+      const newStudent = {
+        id: 'STU-' + Date.now(),
+        name,
+        cls,
+        parent,
+        phone,
+        tuition,
+        feeding,
+        bus,
+        pta,
+        customFee: isCustom,
+        paid: Math.min(deposit, requiredTotal),
+        scores,
+        remark: 'Newly enrolled learner settling in well.'
+      };
+
+      appState.students.push(newStudent);
+
+      const today = getTodayISO();
+      if (!appState.attendance[today]) appState.attendance[today] = {};
+      appState.attendance[today][newStudent.id] = 'Present';
+
+      saveState();
+      closeAddStudentModal();
+      renderDashboard();
+      renderRegister();
+      renderFees();
+      showToast(`${name} enrolled in ${cls} (Required Fee: ${formatGHS(requiredTotal)})!`);
+    }
+
+    function deleteStudent(studentId) {
+      const target = appState.students.find(s => s.id === studentId);
+      if (!target) return;
+      appState.students = appState.students.filter(s => s.id !== studentId);
+      saveState();
+      renderDashboard();
+      renderRegister();
+      showToast(`Removed ${target.name} from register.`, 'error');
+    }
+
+    // ==================== 3. DAILY ATTENDANCE TRACKER ====================
+    function renderAttendance() {
+      const cls = document.getElementById('attendance-class-select').value || CLASSES[0];
+      const dateInput = document.getElementById('attendance-date-input');
+      if (!dateInput.value) dateInput.value = getTodayISO();
+      const selectedDate = dateInput.value;
+
+      if (!appState.attendance[selectedDate]) {
+        appState.attendance[selectedDate] = {};
+      }
+
+      const students = appState.students
+        .filter(s => s.cls === cls)
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      let present = 0;
+      let absent = 0;
+      let late = 0;
+
+      const tbody = document.getElementById('attendance-table-body');
+      if (students.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400">No students enrolled in ${cls}.</td></tr>`;
+      } else {
+        tbody.innerHTML = students.map((student, idx) => {
+          const currentStatus = appState.attendance[selectedDate][student.id] || 'Present';
+          if (currentStatus === 'Present') present++;
+          if (currentStatus === 'Absent') absent++;
+          if (currentStatus === 'Late') late++;
+
+          return `
+            <tr class="hover:bg-slate-50/70 transition-colors">
+              <td class="py-3.5 px-4 font-semibold text-slate-500">${idx + 1}</td>
+              <td class="py-3.5 px-4">
+                <p class="font-semibold text-slate-900">${student.name}</p>
+                <p class="text-xs text-slate-400 sm:hidden">${student.parent} • ${student.phone}</p>
+              </td>
+              <td class="py-3.5 px-4 hidden sm:table-cell text-xs text-slate-600">
+                ${student.parent} <span class="text-slate-400">(${student.phone})</span>
+              </td>
+              <td class="py-3.5 px-4 text-right">
+                <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+                  <button
+                    type="button"
+                    onclick="setStudentAttendance('${student.id}', 'Present')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${currentStatus === 'Present' ? 'bg-brand-600 text-white shadow-xs' : 'text-slate-600 hover:bg-white'}"
+                  >Present</button>
+                  <button
+                    type="button"
+                    onclick="setStudentAttendance('${student.id}', 'Absent')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${currentStatus === 'Absent' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:bg-white'}"
+                  >Absent</button>
+                  <button
+                    type="button"
+                    onclick="setStudentAttendance('${student.id}', 'Late')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${currentStatus === 'Late' ? 'bg-accent-500 text-white shadow-xs' : 'text-slate-600 hover:bg-white'}"
+                  >Late</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('att-stat-total').textContent = students.length;
+      document.getElementById('att-stat-present').textContent = present;
+      document.getElementById('att-stat-absent').textContent = absent;
+      document.getElementById('att-stat-late').textContent = late;
+    }
+
+    function setStudentAttendance(studentId, status) {
+      const selectedDate = document.getElementById('attendance-date-input').value || getTodayISO();
+      if (!appState.attendance[selectedDate]) appState.attendance[selectedDate] = {};
+      appState.attendance[selectedDate][studentId] = status;
+      saveState();
+      renderAttendance();
+    }
+
+    function markAllAttendance(status) {
+      const cls = document.getElementById('attendance-class-select').value;
+      const selectedDate = document.getElementById('attendance-date-input').value || getTodayISO();
+      if (!appState.attendance[selectedDate]) appState.attendance[selectedDate] = {};
+
+      appState.students
+        .filter(s => s.cls === cls)
+        .forEach(s => {
+          appState.attendance[selectedDate][s.id] = status;
+        });
+
+      saveState();
+      renderAttendance();
+      showToast(`Marked all learners in ${cls} as ${status}.`);
+    }
+
+    function saveAttendanceToast() {
+      saveState();
+      const cls = document.getElementById('attendance-class-select').value;
+      const dt = document.getElementById('attendance-date-input').value;
+      showToast(`Attendance saved for ${cls} (${dt}).`);
+    }
+
+    // ==================== 3B. MARKED REGISTER & OPTIONAL DOWNLOAD ====================
+    function getMarkedRegisterEntries() {
+      const classScope = document.getElementById('marked-class-select')?.value || 'ALL';
+      const dateInput = document.getElementById('marked-date-input');
+      if (dateInput && !dateInput.value) dateInput.value = getTodayISO();
+      const selectedDate = dateInput?.value || getTodayISO();
+      const statusFilter = document.getElementById('marked-status-filter')?.value || 'ALL';
+
+      const dayRecords = appState.attendance[selectedDate] || {};
+      const classesToCheck = classScope === 'ALL' ? CLASSES : [classScope];
+      const entries = [];
+
+      classesToCheck.forEach(cls => {
+        const group = appState.students
+          .filter(s => s.cls === cls)
+          .sort((a, b) => a.name.localeCompare(b.name));
+
+        group.forEach(student => {
+          const status = dayRecords[student.id];
+          if (!status) return;
+          if (statusFilter !== 'ALL' && status !== statusFilter) return;
+          entries.push({
+            date: selectedDate,
+            student,
+            status
+          });
+        });
+      });
+
+      return { selectedDate, dayRecords, entries };
+    }
+
+    function renderMarkedRegister() {
+      const { selectedDate, dayRecords, entries } = getMarkedRegisterEntries();
+      const classScope = document.getElementById('marked-class-select')?.value || 'ALL';
+
+      let scopeTotal = 0;
+      let presentCount = 0;
+      let absentCount = 0;
+      let lateCount = 0;
+
+      appState.students.forEach(s => {
+        if (classScope !== 'ALL' && s.cls !== classScope) return;
+        const st = dayRecords[s.id];
+        if (!st) return;
+        scopeTotal++;
+        if (st === 'Present') presentCount++;
+        else if (st === 'Absent') absentCount++;
+        else if (st === 'Late') lateCount++;
+      });
+
+      document.getElementById('marked-stat-total').textContent = scopeTotal;
+      document.getElementById('marked-stat-present').textContent = presentCount;
+      document.getElementById('marked-stat-absent').textContent = absentCount;
+      document.getElementById('marked-stat-late').textContent = lateCount;
+      document.getElementById('marked-register-date-badge').textContent = `Date: ${selectedDate}`;
+
+      const tbody = document.getElementById('marked-register-table-body');
+      if (entries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 text-center text-slate-400 text-sm">
+              No marked register entries found for ${selectedDate} under the selected filter.
+            </td>
+          </tr>
+        `;
+        document.getElementById('marked-register-caption').textContent = `0 marked records for ${selectedDate}`;
+        return;
+      }
+
+      tbody.innerHTML = entries.map((item, idx) => {
+        const s = item.student;
+        const st = item.status;
+        const pillClass =
+          st === 'Present'
+            ? 'bg-brand-50 text-brand-700 border-brand-200'
+            : st === 'Absent'
+            ? 'bg-rose-50 text-rose-700 border-rose-200'
+            : 'bg-accent-50 text-accent-700 border-accent-200';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3 px-4 font-semibold text-slate-500">${idx + 1}</td>
+            <td class="py-3 px-4 font-semibold text-slate-900">${s.name}</td>
+            <td class="py-3 px-4 text-xs text-slate-600"><span class="px-2.5 py-1 rounded-lg bg-slate-100 font-medium">${s.cls}</span></td>
+            <td class="py-3 px-4 text-slate-700">${s.parent || '—'}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-700">${s.phone || '—'}</td>
+            <td class="py-3 px-4 text-center">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${pillClass}">
+                ${st}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('marked-register-caption').textContent =
+        `Showing ${entries.length} marked record${entries.length === 1 ? '' : 's'} for ${selectedDate}`;
+    }
+
+    function escapeCsvCell(val) {
+      const str = String(val ?? '');
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+
+    function downloadMarkedRegisterCSV() {
+      const { selectedDate, entries } = getMarkedRegisterEntries();
+      if (entries.length === 0) {
+        showToast('No marked register records to download for this selection.', 'error');
+        return;
+      }
+
+      const classScope = document.getElementById('marked-class-select')?.value || 'ALL';
+      const rows = [
+        ['S/N', 'Date', 'Student Name', 'Class', 'Parent / Guardian', 'Phone Number', 'Status']
+      ];
+
+      entries.forEach((item, idx) => {
+        rows.push([
+          idx + 1,
+          item.date,
+          item.student.name,
+          item.student.cls,
+          item.student.parent || '',
+          item.student.phone || '',
+          item.status
+        ]);
+      });
+
+      const csvContent = rows.map(r => r.map(escapeCsvCell).join(',')).join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const slugClass = classScope.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `marked-register-${slugClass}-${selectedDate}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded marked register (${entries.length} records).`);
+    }
+
+    // ==================== 4. ASSESSMENTS & TERMINAL REPORT (NaCCA / GES) ====================
+    function getNaccaGrade(total) {
+      if (total >= 80) return { grade: '1', level: 'Highly Proficient (HP)', color: 'text-brand-700' };
+      if (total >= 70) return { grade: '2', level: 'Proficient (P)', color: 'text-brand-600' };
+      if (total >= 60) return { grade: '3', level: 'Approaching Proficiency (AP)', color: 'text-accent-600' };
+      if (total >= 50) return { grade: '4', level: 'Developing (D)', color: 'text-accent-700' };
+      return { grade: '5', level: 'Emerging (E)', color: 'text-rose-700' };
+    }
+
+    function onReportClassChange() {
+      const cls = document.getElementById('report-class-select').value || CLASSES[0];
+      const studentSelect = document.getElementById('report-student-select');
+      const students = appState.students
+        .filter(s => s.cls === cls)
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      studentSelect.innerHTML = '';
+      students.forEach(s => {
+        studentSelect.add(new Option(s.name, s.id));
+      });
+
+      renderReportCard();
+    }
+
+    function renderReportCard() {
+      const studentId = document.getElementById('report-student-select').value;
+      const student = appState.students.find(s => s.id === studentId);
+      const tbody = document.getElementById('report-subjects-body');
+
+      if (!student) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Select a learner to view or enter scores.</td></tr>`;
+        return;
+      }
+
+      document.getElementById('rep-student-name').textContent = student.name;
+      document.getElementById('rep-student-class').textContent = student.cls;
+      document.getElementById('rep-teacher-remark').value = student.remark || '';
+
+      const isEarly = ['Crèche', 'Nursery 1', 'Nursery 2', 'KG 1', 'KG 2'].includes(student.cls);
+      const subjects = isEarly ? SUBJECTS_EARLY : SUBJECTS_BASIC;
+
+      let totalSum = 0;
+
+      tbody.innerHTML = subjects.map(subj => {
+        const sc = student.scores[subj] || { classScore: 35, examScore: 35 };
+        const total = Number(sc.classScore) + Number(sc.examScore);
+        totalSum += total;
+        const meta = getNaccaGrade(total);
+
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-3 px-4 font-semibold text-slate-800 border-r border-slate-200">${subj}</td>
+            <td class="py-2.5 px-3 text-center border-r border-slate-200">
+              <input
+                type="number"
+                min="0"
+                max="50"
+                value="${sc.classScore}"
+                onchange="updateSubjectScore('${student.id}', '${subj}', 'classScore', this.value)"
+                class="w-16 text-center py-1 px-2 rounded-lg border border-slate-200 font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+            </td>
+            <td class="py-2.5 px-3 text-center border-r border-slate-200">
+              <input
+                type="number"
+                min="0"
+                max="50"
+                value="${sc.examScore}"
+                onchange="updateSubjectScore('${student.id}', '${subj}', 'examScore', this.value)"
+                class="w-16 text-center py-1 px-2 rounded-lg border border-slate-200 font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+            </td>
+            <td class="py-3 px-3 text-center font-bold text-slate-900 border-r border-slate-200">${total}</td>
+            <td class="py-3 px-3 text-center font-bold text-accent-700 border-r border-slate-200">${meta.grade}</td>
+            <td class="py-3 px-4 text-xs font-semibold ${meta.color}">${meta.level}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const avg = subjects.length > 0 ? (totalSum / subjects.length) : 0;
+      const overallMeta = getNaccaGrade(avg);
+      document.getElementById('rep-student-avg').textContent = avg.toFixed(1) + '%';
+      document.getElementById('rep-student-proficiency').textContent = overallMeta.level;
+    }
+
+    function updateSubjectScore(studentId, subject, field, val) {
+      const student = appState.students.find(s => s.id === studentId);
+      if (!student) return;
+      const numeric = Math.max(0, Math.min(50, Number(val) || 0));
+      if (!student.scores[subject]) student.scores[subject] = { classScore: 0, examScore: 0 };
+      student.scores[subject][field] = numeric;
+      saveState();
+      renderReportCard();
+    }
+
+    function updateTeacherRemark() {
+      const studentId = document.getElementById('report-student-select').value;
+      const student = appState.students.find(s => s.id === studentId);
+      if (!student) return;
+      student.remark = document.getElementById('rep-teacher-remark').value;
+      saveState();
+    }
+
+    function saveReportScores() {
+      updateTeacherRemark();
+      saveState();
+      showToast('Assessment scores & terminal report saved.');
+    }
+
+    // ==================== 5. FEES & ACCOUNTS (GH₵) ====================
+    function toggleFeeStructurePanel() {
+      const panel = document.getElementById('fee-structure-panel');
+      const isHidden = panel.classList.contains('hidden');
+      if (isHidden) {
+        renderFeeStructureTable();
+        panel.classList.remove('hidden');
+      } else {
+        panel.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function renderFeeStructureTable() {
+      const tbody = document.getElementById('fee-structure-table-body');
+      tbody.innerHTML = CLASSES.map((cls, idx) => {
+        const f = appState.feeStructures[cls] || DEFAULT_CLASS_FEE_STRUCTURE[cls];
+        const total = getClassTotalFee(cls);
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-4 font-bold text-slate-800">${cls}</td>
+            <td class="py-2 px-3 text-right">
+              <input type="number" id="fs-tuition-${idx}" oninput="updateFeeStructureRowTotal(${idx})" min="0" step="1" value="${f.tuition}" class="w-24 text-right px-2.5 py-1.5 rounded-lg border border-slate-200 font-mono text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </td>
+            <td class="py-2 px-3 text-right">
+              <input type="number" id="fs-feeding-${idx}" oninput="updateFeeStructureRowTotal(${idx})" min="0" step="1" value="${f.feeding}" class="w-24 text-right px-2.5 py-1.5 rounded-lg border border-slate-200 font-mono text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </td>
+            <td class="py-2 px-3 text-right">
+              <input type="number" id="fs-bus-${idx}" oninput="updateFeeStructureRowTotal(${idx})" min="0" step="1" value="${f.bus}" class="w-24 text-right px-2.5 py-1.5 rounded-lg border border-slate-200 font-mono text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </td>
+            <td class="py-2 px-3 text-right">
+              <input type="number" id="fs-pta-${idx}" oninput="updateFeeStructureRowTotal(${idx})" min="0" step="1" value="${f.pta}" class="w-24 text-right px-2.5 py-1.5 rounded-lg border border-slate-200 font-mono text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </td>
+            <td class="py-2.5 px-4 text-right font-mono text-xs font-bold text-brand-800" id="fs-total-${idx}">
+              ${total.toFixed(2)}
+            </td>
+            <td class="py-2 px-4 text-right">
+              <button type="button" onclick="saveSingleClassFeeStructure(${idx})" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition-all">
+                Save & Apply
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateFeeStructureRowTotal(idx) {
+      const tuition = Math.max(0, Number(document.getElementById(`fs-tuition-${idx}`).value) || 0);
+      const feeding = Math.max(0, Number(document.getElementById(`fs-feeding-${idx}`).value) || 0);
+      const bus = Math.max(0, Number(document.getElementById(`fs-bus-${idx}`).value) || 0);
+      const pta = Math.max(0, Number(document.getElementById(`fs-pta-${idx}`).value) || 0);
+      document.getElementById(`fs-total-${idx}`).textContent = (tuition + feeding + bus + pta).toFixed(2);
+    }
+
+    function applyFeeStructureToClassStudents(cls, overwriteCustom) {
+      const f = appState.feeStructures[cls];
+      let updatedCount = 0;
+      appState.students.forEach(s => {
+        if (s.cls === cls && (!s.customFee || overwriteCustom)) {
+          s.tuition = f.tuition;
+          s.feeding = f.feeding;
+          s.bus = f.bus;
+          s.pta = f.pta;
+          if (overwriteCustom) s.customFee = false;
+          updatedCount++;
+        }
+      });
+      return updatedCount;
+    }
+
+    function saveSingleClassFeeStructure(idx) {
+      const cls = CLASSES[idx];
+      const tuition = Math.max(0, Number(document.getElementById(`fs-tuition-${idx}`).value) || 0);
+      const feeding = Math.max(0, Number(document.getElementById(`fs-feeding-${idx}`).value) || 0);
+      const bus = Math.max(0, Number(document.getElementById(`fs-bus-${idx}`).value) || 0);
+      const pta = Math.max(0, Number(document.getElementById(`fs-pta-${idx}`).value) || 0);
+
+      appState.feeStructures[cls] = { tuition, feeding, bus, pta };
+      const overwriteCustom = document.getElementById('fee-apply-overwrite-custom').checked;
+      const count = applyFeeStructureToClassStudents(cls, overwriteCustom);
+
+      saveState();
+      renderFees();
+      renderDashboard();
+      renderRegister();
+      showToast(`${cls} fee set to ${formatGHS(tuition + feeding + bus + pta)} (${count} student${count === 1 ? '' : 's'} updated).`);
+    }
+
+    function saveAllClassFeeStructures() {
+      const overwriteCustom = document.getElementById('fee-apply-overwrite-custom').checked;
+      let totalUpdated = 0;
+      CLASSES.forEach((cls, idx) => {
+        const tuition = Math.max(0, Number(document.getElementById(`fs-tuition-${idx}`).value) || 0);
+        const feeding = Math.max(0, Number(document.getElementById(`fs-feeding-${idx}`).value) || 0);
+        const bus = Math.max(0, Number(document.getElementById(`fs-bus-${idx}`).value) || 0);
+        const pta = Math.max(0, Number(document.getElementById(`fs-pta-${idx}`).value) || 0);
+        appState.feeStructures[cls] = { tuition, feeding, bus, pta };
+        totalUpdated += applyFeeStructureToClassStudents(cls, overwriteCustom);
+      });
+
+      saveState();
+      renderFees();
+      renderDashboard();
+      renderRegister();
+      showToast(`All 13 class fee schedules saved & applied to ${totalUpdated} learners.`);
+    }
+
+    function openEditFeeModal(studentId) {
+      const student = appState.students.find(s => s.id === studentId);
+      if (!student) return;
+
+      document.getElementById('edit-fee-student-id').value = student.id;
+      document.getElementById('edit-fee-student-name').textContent = student.name;
+      document.getElementById('edit-fee-student-class').textContent = `${student.cls} • Guardian: ${student.parent}`;
+      document.getElementById('edit-fee-already-paid').textContent = formatGHS(student.paid);
+
+      document.getElementById('edit-fee-tuition').value = student.tuition || 0;
+      document.getElementById('edit-fee-feeding').value = student.feeding || 0;
+      document.getElementById('edit-fee-bus').value = student.bus || 0;
+      document.getElementById('edit-fee-pta').value = student.pta || 0;
+
+      recalcEditFeePreview();
+
+      const modal = document.getElementById('edit-fee-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeEditFeeModal() {
+      const modal = document.getElementById('edit-fee-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function resetStudentFeeToClassDefault() {
+      const studentId = document.getElementById('edit-fee-student-id').value;
+      const student = appState.students.find(s => s.id === studentId);
+      if (!student) return;
+      const f = appState.feeStructures[student.cls] || DEFAULT_CLASS_FEE_STRUCTURE[student.cls];
+      document.getElementById('edit-fee-tuition').value = f.tuition;
+      document.getElementById('edit-fee-feeding').value = f.feeding;
+      document.getElementById('edit-fee-bus').value = f.bus;
+      document.getElementById('edit-fee-pta').value = f.pta;
+      recalcEditFeePreview();
+    }
+
+    function recalcEditFeePreview() {
+      const studentId = document.getElementById('edit-fee-student-id').value;
+      const student = appState.students.find(s => s.id === studentId);
+      const paid = student ? student.paid : 0;
+
+      const tuition = Math.max(0, Number(document.getElementById('edit-fee-tuition').value) || 0);
+      const feeding = Math.max(0, Number(document.getElementById('edit-fee-feeding').value) || 0);
+      const bus = Math.max(0, Number(document.getElementById('edit-fee-bus').value) || 0);
+      const pta = Math.max(0, Number(document.getElementById('edit-fee-pta').value) || 0);
+
+      const newTotal = tuition + feeding + bus + pta;
+      const newBalance = Math.max(0, newTotal - paid);
+
+      document.getElementById('edit-fee-total-preview').textContent = formatGHS(newTotal);
+      document.getElementById('edit-fee-balance-preview').textContent = formatGHS(newBalance);
+    }
+
+    function handleSaveStudentFee(e) {
+      e.preventDefault();
+      const studentId = document.getElementById('edit-fee-student-id').value;
+      const student = appState.students.find(s => s.id === studentId);
+      if (!student) return;
+
+      const tuition = Math.max(0, Number(document.getElementById('edit-fee-tuition').value) || 0);
+      const feeding = Math.max(0, Number(document.getElementById('edit-fee-feeding').value) || 0);
+      const bus = Math.max(0, Number(document.getElementById('edit-fee-bus').value) || 0);
+      const pta = Math.max(0, Number(document.getElementById('edit-fee-pta').value) || 0);
+
+      const classDef = appState.feeStructures[student.cls] || DEFAULT_CLASS_FEE_STRUCTURE[student.cls];
+      const isCustom =
+        tuition !== classDef.tuition ||
+        feeding !== classDef.feeding ||
+        bus !== classDef.bus ||
+        pta !== classDef.pta;
+
+      student.tuition = tuition;
+      student.feeding = feeding;
+      student.bus = bus;
+      student.pta = pta;
+      student.customFee = isCustom;
+
+      saveState();
+      closeEditFeeModal();
+      renderFees();
+      renderDashboard();
+      renderRegister();
+      showToast(`Updated required fee for ${student.name} to ${formatGHS(getStudentRequiredTotal(student))}.`);
+    }
+
+    function renderFees() {
+      const search = document.getElementById('fees-search').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('fees-status-filter').value;
+
+      let totalExpected = 0;
+      let totalPaid = 0;
+
+      appState.students.forEach(s => {
+        totalExpected += getStudentRequiredTotal(s);
+        totalPaid += s.paid;
+      });
+
+      const totalBalance = Math.max(0, totalExpected - totalPaid);
+      const pct = totalExpected > 0 ? Math.round((totalPaid / totalExpected) * 100) : 0;
+
+      document.getElementById('fees-stat-expected').textContent = formatGHS(totalExpected);
+      document.getElementById('fees-stat-paid').textContent = formatGHS(totalPaid);
+      document.getElementById('fees-stat-percent').textContent = `${pct}% Collection Rate`;
+      document.getElementById('fees-stat-balance').textContent = formatGHS(totalBalance);
+
+      let filtered = [...appState.students].sort((a, b) => {
+        const classDiff = CLASSES.indexOf(a.cls) - CLASSES.indexOf(b.cls);
+        return classDiff !== 0 ? classDiff : a.name.localeCompare(b.name);
+      });
+
+      if (search) {
+        filtered = filtered.filter(s =>
+          s.name.toLowerCase().includes(search) ||
+          s.cls.toLowerCase().includes(search)
+        );
+      }
+
+      if (statusFilter !== 'ALL') {
+        filtered = filtered.filter(s => getFeeStatus(s) === statusFilter);
+      }
+
+      const tbody = document.getElementById('fees-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">No fee records match the selected filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => {
+        const total = getStudentRequiredTotal(s);
+        const balance = Math.max(0, total - s.paid);
+        const status = getFeeStatus(s);
+        const badgeClass =
+          status === 'Paid'
+            ? 'bg-brand-50 text-brand-700 border-brand-200'
+            : status === 'Partial'
+            ? 'bg-accent-50 text-accent-700 border-accent-200'
+            : 'bg-rose-50 text-rose-700 border-rose-200';
+
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-3.5 px-4">
+              <p class="font-semibold text-slate-900">${s.name}</p>
+              ${s.customFee ? '<span class="inline-block mt-0.5 text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-brand-50 text-brand-700 border border-brand-200">Custom Fee</span>' : ''}
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-600">${s.cls}</td>
+            <td class="py-3.5 px-4 text-right text-[11px] text-slate-500">
+              T:${s.tuition} • F:${s.feeding || 0} • B:${s.bus || 0} • P:${s.pta || 0}
+            </td>
+            <td class="py-3.5 px-4 text-right font-mono text-xs font-bold text-slate-900">${total.toFixed(2)}</td>
+            <td class="py-3.5 px-4 text-right font-mono text-xs font-semibold text-brand-700">${s.paid.toFixed(2)}</td>
+            <td class="py-3.5 px-4 text-right font-mono text-xs font-bold ${balance > 0 ? 'text-accent-700' : 'text-slate-400'}">${balance.toFixed(2)}</td>
+            <td class="py-3.5 px-4 text-center">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${badgeClass}">
+                ${status}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="openEditFeeModal('${s.id}')"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-all"
+                  title="Edit Required Amount"
+                >
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5 text-brand-600"></i>
+                  <span>Edit Fee</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="openPaymentModal('${s.id}')"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold ${balance > 0 ? 'bg-accent-600 text-white hover:bg-accent-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'} transition-all"
+                >
+                  <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                  <span>${balance > 0 ? 'Pay' : 'Receipt'}</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function openPaymentModal(studentId) {
+      const student = appState.students.find(s => s.id === studentId);
+      if (!student) return;
+
+      const total = getStudentRequiredTotal(student);
+      const balance = Math.max(0, total - student.paid);
+
+      document.getElementById('pay-student-id').value = student.id;
+      document.getElementById('pay-student-name').textContent = student.name;
+      document.getElementById('pay-student-class').textContent = `${student.cls} • Guardian: ${student.parent}`;
+      document.getElementById('pay-current-balance').textContent = formatGHS(balance);
+      document.getElementById('pay-amount-input').value = balance > 0 ? balance : 0;
+
+      if (balance === 0) {
+        document.getElementById('payment-form-section').classList.add('hidden');
+        document.getElementById('receipt-preview-section').classList.remove('hidden');
+        populateReceipt(student, student.paid, 'Settled Account', 0);
+      } else {
+        document.getElementById('payment-form-section').classList.remove('hidden');
+        document.getElementById('receipt-preview-section').classList.add('hidden');
+      }
+
+      const modal = document.getElementById('payment-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closePaymentModal() {
+      const modal = document.getElementById('payment-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleRecordPayment(e) {
+      e.preventDefault();
+      const studentId = document.getElementById('pay-student-id').value;
+      const amount = Number(document.getElementById('pay-amount-input').value) || 0;
+      const method = document.getElementById('pay-method-input').value;
+
+      const student = appState.students.find(s => s.id === studentId);
+      if (!student || amount <= 0) return;
+
+      const total = getStudentRequiredTotal(student);
+      student.paid = Math.min(total, student.paid + amount);
+      const remaining = Math.max(0, total - student.paid);
+
+      saveState();
+      renderDashboard();
+      renderFees();
+      renderRegister();
+
+      populateReceipt(student, amount, method, remaining);
+      document.getElementById('payment-form-section').classList.add('hidden');
+      document.getElementById('receipt-preview-section').classList.remove('hidden');
+      showToast(`Recorded ${formatGHS(amount)} for ${student.name}.`);
+    }
+
+    function populateReceipt(student, paidNow, method, remaining) {
+      const rcpNum = 'RCP-' + new Date().getFullYear() + '-' + String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById('rec-number').textContent = rcpNum;
+      document.getElementById('rec-date').textContent = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      document.getElementById('rec-student').textContent = student.name;
+      document.getElementById('rec-class').textContent = student.cls;
+      document.getElementById('rec-method').textContent = method;
+      document.getElementById('rec-amount').textContent = formatGHS(paidNow);
+      document.getElementById('rec-balance').textContent = formatGHS(remaining);
+    }
+
+    // ==================== PRINT & RESET HELPERS ====================
+    function printSection(elementId) {
+      const source = document.getElementById(elementId);
+      const printArea = document.getElementById('print-area');
+      if (!source || !printArea) return;
+
+      printArea.innerHTML = source.outerHTML;
+      printArea.classList.remove('hidden');
+      window.print();
+      printArea.classList.add('hidden');
+      printArea.innerHTML = '';
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetData() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = buildInitialData();
+      saveState();
+      closeResetModal();
+      switchTab('dashboard');
+      showToast('Sample school records restored.');
+    }
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      populateClassDropdowns();
+      const today = getTodayISO();
+      document.getElementById('attendance-date-input').value = today;
+      document.getElementById('marked-date-input').value = today;
+      switchTab('dashboard');
+      syncAdminLockUI();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
